@@ -32,7 +32,7 @@
         
         #resultSection { display: none; margin-top: 20px; }
         #resultImage { max-width: 100%; border-radius: 12px; border: 2px solid #28a745; }
-        #loader { display: none; margin-top: 20px; font-size: 18px; color: #f1c40f; }
+        #loader { display: none; margin-top: 20px; font-size: 18px; color: #f1c40f; white-space: pre-line; }
         #hint { font-size: 14px; color: #28a745; margin-top: 10px; display: none; }
     </style>
 </head>
@@ -208,8 +208,10 @@
     </div>
 
     <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { showAlert: function(msg) { alert(msg); }, initDataUnsafe: {} };
-        const API_URL = "https://face-iv2026.waw0.amvera.tech/api/generate";
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { showAlert: function(msg) { alert(msg); }, initDataUnsafe: {}, openLink: function(url) { window.open(url, '_blank'); } };
+        
+        // ВАЖНО: Теперь отправляем запрос на создание платежа, а не на генерацию
+        const API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment"; 
         const userId = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 
         let selectedTemplateId = null;
@@ -280,7 +282,7 @@
                     document.getElementById('preview').style.display = 'block';
                     document.getElementById('uploadBtn').style.display = 'none'; 
                     document.getElementById('resetBtn').style.display = 'block';
-                    document.getElementById('priceTag').style.display = 'block'; // Показываем цену
+                    document.getElementById('priceTag').style.display = 'block';
                     document.getElementById('payBtn').style.display = 'block'; 
                 };
                 img.src = e.target.result;
@@ -288,22 +290,23 @@
             reader.readAsDataURL(file);
         });
 
+        // НОВАЯ ЛОГИКА ОПЛАТЫ
         document.getElementById('payBtn').addEventListener('click', async function() {
             if (!compressedBase64) return;
 
             const hairColorCheck = document.getElementById('hairColorCheckbox').checked;
             const hairColorVal = document.getElementById('hairColor').value;
-            
             const hairStyleCheck = document.getElementById('hairStyleCheckbox').checked;
             const hairStyleVal = document.getElementById('hairStyle').value;
-            
             const bodyCheck = document.getElementById('bodyCheckbox').checked;
             const bodyVal = document.getElementById('bodyType').value;
 
+            // Скрываем интерфейс, показываем лоадер
             document.getElementById('payBtn').style.display = 'none';
             document.getElementById('resetBtn').style.display = 'none';
             document.getElementById('priceTag').style.display = 'none';
             document.getElementById('loader').style.display = 'block';
+            document.getElementById('loader').innerText = "⏳ Создаем платеж...";
             document.getElementById('resultSection').style.display = 'none';
             document.getElementById('hint').style.display = 'none';
 
@@ -323,14 +326,31 @@
 
                 var data = await response.json();
                 
-                if (data.image_base64) {
-                    document.getElementById('resultImage').src = 'data:image/jpeg;base64,' + data.image_base64;
-                    document.getElementById('resultSection').style.display = 'block';
-                    document.getElementById('loader').style.display = 'none';
-                    if (userId) { document.getElementById('hint').style.display = 'block'; }
+                // Если бэк вернул ссылку на оплату
+                if (data.payment_url) {
+                    tg.showAlert("Переходим к оплате...");
+                    // Открываем ссылку ЮKassa
+                    tg.openLink(data.payment_url);
+                    
+                    // Меняем лоадер на сообщение об ожидании оплаты
+                    document.getElementById('loader').innerText = "⏳ Ожидаем подтверждения оплаты...\nПосле оплаты фото придет в чат с ботом!";
                 } else {
+                    // Если ошибка
                     tg.showAlert("Ошибка: " + (data.error || "Неизвестная ошибка"));
-                    document.getElementById('priceTag').style.display = 'block';
-                    document.getElementById('payBtn').style.display = 'block';
-                    document.getElementById('resetBtn').style.display = 'block';
-          
+                    resetUI();
+                }
+            } catch (e) {
+                tg.showAlert("Ошибка сети. Проверьте соединение.");
+                resetUI();
+            }
+        });
+
+        function resetUI() {
+            document.getElementById('priceTag').style.display = 'block';
+            document.getElementById('payBtn').style.display = 'block';
+            document.getElementById('resetBtn').style.display = 'block';
+            document.getElementById('loader').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
