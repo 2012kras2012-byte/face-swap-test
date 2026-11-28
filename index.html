@@ -99,7 +99,6 @@
     <div id="waitingSection">
         <h3 style="color: #f1c40f; margin-top: 0;">⏳ Ожидаем оплату</h3>
         <p style="font-size: 14px; color: #ccc;">Если страница оплаты не открылась автоматически, нажмите кнопку ниже. После оплаты фото придет в чат с ботом!</p>
-        <!-- Заменили тег <a> на <button>, чтобы управлять кликом через JS -->
         <button id="gotoPayBtn" style="background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 15px;">Перейти к оплате</button>
     </div>
 
@@ -123,7 +122,7 @@
 
         let selectedTemplateId = null;
         let compressedBase64 = null;
-        let currentPaymentUrl = null; // Переменная для хранения ссылки
+        let currentPaymentUrl = null;
 
         window.selectTemplate = function(id, element) {
             selectedTemplateId = id;
@@ -187,12 +186,11 @@
             reader.readAsDataURL(file);
         });
 
-        // Обработка кнопки "Перейти к оплате"
         document.getElementById('gotoPayBtn').addEventListener('click', function() {
             if (currentPaymentUrl) {
-                // Открываем во внешнем браузере
+                // Открываем во внешнем браузере с флагами для обхода белого экрана
                 if (tg.openLink) {
-                    tg.openLink(currentPaymentUrl);
+                    tg.openLink(currentPaymentUrl, { try_instant_view: false, external: true });
                 } else {
                     window.open(currentPaymentUrl, '_blank');
                 }
@@ -232,14 +230,13 @@
                 var data = await response.json();
                 
                 if (data.payment_url) {
-                    currentPaymentUrl = data.payment_url; // Сохраняем ссылку
+                    currentPaymentUrl = data.payment_url;
                     
                     document.getElementById('loader').style.display = 'none';
                     document.getElementById('waitingSection').style.display = 'block';
                     
-                    // Пытаемся открыть ссылку (Telegram может заблокировать, если это не клик пользователя)
                     if (tg.openLink) {
-                        tg.openLink(currentPaymentUrl);
+                        tg.openLink(currentPaymentUrl, { try_instant_view: false, external: true });
                     } else {
                         window.open(currentPaymentUrl, '_blank');
                     }
