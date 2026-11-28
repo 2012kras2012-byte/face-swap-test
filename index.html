@@ -29,7 +29,6 @@
         .price-tag { color: #ffd700; font-size: 18px; font-weight: bold; text-align: center; margin-top: 15px; display: none; }
         #payBtn { background-color: #28a745; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; margin-top: 5px; display: none; cursor: pointer; }
         
-        /* Стили для страницы ожидания оплаты */
         #waitingSection { display: none; margin-top: 20px; background: #2c2c2e; padding: 20px; border-radius: 12px; }
         #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; text-decoration: none; display: block; box-sizing: border-box; margin-top: 15px; }
 
@@ -97,7 +96,6 @@
         <button id="payBtn">Сгенерировать</button>
     </div>
 
-    <!-- БЛОК ОЖИДАНИЯ ОПЛАТЫ С КНОПКОЙ ССЫЛКОЙ -->
     <div id="waitingSection">
         <h3 style="color: #f1c40f; margin-top: 0;">⏳ Ожидаем оплату</h3>
         <p style="font-size: 14px; color: #ccc;">Если страница оплаты не открылась автоматически, нажмите кнопку ниже. После оплаты фото придет в чат с ботом!</p>
@@ -113,135 +111,133 @@
     </div>
 
     <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { showAlert: function(msg) { alert(msg); }, initDataUnsafe: {}, openLink: function(url) { window.open(url, '_blank'); } };
-        const API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment"; 
-        const userId = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
-
-        let selectedTemplateId = null;
-        let compressedBase64 = null;
-
-        document.getElementById('hairColorCheckbox').addEventListener('change', function(e) { document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none'; });
-        document.getElementById('hairStyleCheckbox').addEventListener('change', function(e) { document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none'; });
-        document.getElementById('bodyCheckbox').addEventListener('change', function(e) { document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none'; });
-
-        window.selectTemplate = function(id, element) {
-            selectedTemplateId = id;
-            document.querySelectorAll('.template-card').forEach(function(card) { card.classList.remove('selected'); });
-            element.classList.add('selected');
-            
-            var actionSection = document.getElementById('actionSection');
-            actionSection.style.display = 'block';
-            
-            document.getElementById('preview').style.display = 'none';
-            document.getElementById('priceTag').style.display = 'none';
-            document.getElementById('payBtn').style.display = 'none';
-            document.getElementById('resetBtn').style.display = 'none';
-            document.getElementById('uploadBtn').style.display = 'block';
-            document.getElementById('fileInput').value = '';
-            document.getElementById('resultSection').style.display = 'none';
-            document.getElementById('hint').style.display = 'none';
-            document.getElementById('waitingSection').style.display = 'none';
-            compressedBase64 = null;
-            
-            actionSection.scrollIntoView({ behavior: 'smooth' });
+        // Безопасное подключение Telegram WebApp
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { 
+            showAlert: function(msg) { alert(msg); }, 
+            initDataUnsafe: {}, 
+            openLink: function(url) { window.open(url, '_blank'); } 
         };
+        
+        // Ждем полной загрузки страницы
+        window.onload = function() {
+            const API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment"; 
+            const userId = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 
-        document.getElementById('uploadBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
-        document.getElementById('resetBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
+            let selectedTemplateId = null;
+            let compressedBase64 = null;
 
-        document.getElementById('fileInput').addEventListener('change', function(event) {
-            var file = event.target.files[0];
-            if (!file) return;
+            // Обработчики чекбоксов
+            document.getElementById('hairColorCheckbox').addEventListener('change', function(e) { document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none'; });
+            document.getElementById('hairStyleCheckbox').addEventListener('change', function(e) { document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none'; });
+            document.getElementById('bodyCheckbox').addEventListener('change', function(e) { document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none'; });
 
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                var img = new Image();
-                img.onload = function() {
-                    var canvas = document.createElement('canvas');
-                    var ctx = canvas.getContext('2d');
-                    var max_size = 1024;
-                    var width = img.width;
-                    var height = img.height;
-                    if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } } 
-                    else { if (height > max_size) { width *= max_size / height; height = max_size; } }
-                    canvas.width = width;
-                    canvas.height = height;
-                    ctx.drawImage(img, 0, 0, width, height);
-                    
-                    var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                    compressedBase64 = dataUrl.split(',')[1];
-                    
-                    document.getElementById('preview').src = dataUrl;
-                    document.getElementById('preview').style.display = 'block';
-                    document.getElementById('uploadBtn').style.display = 'none'; 
-                    document.getElementById('resetBtn').style.display = 'block';
-                    document.getElementById('priceTag').style.display = 'block';
-                    document.getElementById('payBtn').style.display = 'block'; 
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById('payBtn').addEventListener('click', async function() {
-            if (!compressedBase64) return;
-
-            const hairColorCheck = document.getElementById('hairColorCheckbox').checked;
-            const hairColorVal = document.getElementById('hairColor').value;
-            const hairStyleCheck = document.getElementById('hairStyleCheckbox').checked;
-            const hairStyleVal = document.getElementById('hairStyle').value;
-            const bodyCheck = document.getElementById('bodyCheckbox').checked;
-            const bodyVal = document.getElementById('bodyType').value;
-
-            document.getElementById('payBtn').style.display = 'none';
-            document.getElementById('resetBtn').style.display = 'none';
-            document.getElementById('priceTag').style.display = 'none';
-            document.getElementById('loader').style.display = 'block';
-            document.getElementById('loader').innerText = "⏳ Создаем платеж...";
-            document.getElementById('resultSection').style.display = 'none';
-            document.getElementById('hint').style.display = 'none';
-
-            try {
-                var response = await fetch(API_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        image_base64: compressedBase64,
-                        template_id: selectedTemplateId,
-                        user_id: userId,
-                        custom_hair_color: hairColorCheck ? hairColorVal : null,
-                        custom_hair_style: hairStyleCheck ? hairStyleVal : null,
-                        custom_body: bodyCheck ? bodyVal : null
-                    })
-                });
-
-                var data = await response.json();
+            // Глобальная функция выбора шаблона
+            window.selectTemplate = function(id, element) {
+                selectedTemplateId = id;
+                document.querySelectorAll('.template-card').forEach(function(card) { card.classList.remove('selected'); });
+                element.classList.add('selected');
                 
-                if (data.payment_url) {
-                    // Скрываем лоадер, показываем блок с кнопкой оплаты
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('waitingSection').style.display = 'block';
+                var actionSection = document.getElementById('actionSection');
+                actionSection.style.display = 'block';
+                
+                document.getElementById('preview').style.display = 'none';
+                document.getElementById('priceTag').style.display = 'none';
+                document.getElementById('payBtn').style.display = 'none';
+                document.getElementById('resetBtn').style.display = 'none';
+                document.getElementById('uploadBtn').style.display = 'block';
+                document.getElementById('fileInput').value = '';
+                document.getElementById('resultSection').style.display = 'none';
+                document.getElementById('hint').style.display = 'none';
+                document.getElementById('waitingSection').style.display = 'none';
+                compressedBase64 = null;
+                
+                actionSection.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            document.getElementById('uploadBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
+            document.getElementById('resetBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
+
+            document.getElementById('fileInput').addEventListener('change', function(event) {
+                var file = event.target.files[0];
+                if (!file) return;
+
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = new Image();
+                    img.onload = function() {
+                        var canvas = document.createElement('canvas');
+                        var ctx = canvas.getContext('2d');
+                        var max_size = 1024;
+                        var width = img.width;
+                        var height = img.height;
+                        if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } } 
+                        else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+                        canvas.width = width;
+                        canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                        compressedBase64 = dataUrl.split(',')[1];
+                        
+                        document.getElementById('preview').src = dataUrl;
+                        document.getElementById('preview').style.display = 'block';
+                        document.getElementById('uploadBtn').style.display = 'none'; 
+                        document.getElementById('resetBtn').style.display = 'block';
+                        document.getElementById('priceTag').style.display = 'block';
+                        document.getElementById('payBtn').style.display = 'block'; 
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('payBtn').addEventListener('click', async function() {
+                if (!compressedBase64) return;
+
+                const hairColorCheck = document.getElementById('hairColorCheckbox').checked;
+                const hairColorVal = document.getElementById('hairColor').value;
+                const hairStyleCheck = document.getElementById('hairStyleCheckbox').checked;
+                const hairStyleVal = document.getElementById('hairStyle').value;
+                const bodyCheck = document.getElementById('bodyCheckbox').checked;
+                const bodyVal = document.getElementById('bodyType').value;
+
+                document.getElementById('payBtn').style.display = 'none';
+                document.getElementById('resetBtn').style.display = 'none';
+                document.getElementById('priceTag').style.display = 'none';
+                document.getElementById('loader').style.display = 'block';
+                document.getElementById('loader').innerText = "⏳ Создаем платеж...";
+                document.getElementById('resultSection').style.display = 'none';
+                document.getElementById('hint').style.display = 'none';
+
+                try {
+                    var response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            image_base64: compressedBase64,
+                            template_id: selectedTemplateId,
+                            user_id: userId,
+                            custom_hair_color: hairColorCheck ? hairColorVal : null,
+                            custom_hair_style: hairStyleCheck ? hairStyleVal : null,
+                            custom_body: bodyCheck ? bodyVal : null
+                        })
+                    });
+
+                    var data = await response.json();
                     
-                    // Прописываем ссылку в кнопку
-                    document.getElementById('gotoPayBtn').href = data.payment_url;
-                    
-                    // Пытаемся открыть автоматически
-                    tg.openLink(data.payment_url);
-                } else {
-                    tg.showAlert("Ошибка: " + (data.error || "Неизвестная ошибка"));
+                    if (data.payment_url) {
+                        document.getElementById('loader').style.display = 'none';
+                        document.getElementById('waitingSection').style.display = 'block';
+                        document.getElementById('gotoPayBtn').href = data.payment_url;
+                        tg.openLink(data.payment_url);
+                    } else {
+                        tg.showAlert("Ошибка: " + (data.error || "Неизвестная ошибка"));
+                        resetUI();
+                    }
+                } catch (e) {
+                    tg.showAlert("Ошибка сети. Проверьте соединение.");
                     resetUI();
                 }
-            } catch (e) {
-                tg.showAlert("Ошибка сети. Проверьте соединение.");
-                resetUI();
-            }
-        });
+            });
 
-        function resetUI() {
-            document.getElementById('priceTag').style.display = 'block';
-            document.getElementById('payBtn').style.display = 'block';
-            document.getElementById('resetBtn').style.display = 'block';
-            document.getElementById('loader').style.display = 'none';
-            document.getElementById('waitingSection').style.display = 'none';
-        }
-        
+            function resetUI()
