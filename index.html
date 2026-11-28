@@ -26,10 +26,13 @@
         #preview { max-width: 100%; border-radius: 12px; margin-top: 15px; display: none; }
         #resetBtn { background-color: #e74c3c; color: white; border: none; padding: 10px; font-size: 14px; border-radius: 8px; width: 100%; margin-top: 10px; display: none; cursor: pointer; }
         
-        /* Стили для кнопки оплаты и цены */
         .price-tag { color: #ffd700; font-size: 18px; font-weight: bold; text-align: center; margin-top: 15px; display: none; }
         #payBtn { background-color: #28a745; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; margin-top: 5px; display: none; cursor: pointer; }
         
+        /* Стили для страницы ожидания оплаты */
+        #waitingSection { display: none; margin-top: 20px; background: #2c2c2e; padding: 20px; border-radius: 12px; }
+        #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; text-decoration: none; display: block; box-sizing: border-box; margin-top: 15px; }
+
         #resultSection { display: none; margin-top: 20px; }
         #resultImage { max-width: 100%; border-radius: 12px; border: 2px solid #28a745; }
         #loader { display: none; margin-top: 20px; font-size: 18px; color: #f1c40f; white-space: pre-line; }
@@ -40,167 +43,69 @@
     <h2>Выберите стиль</h2>
     <div class="gallery">
         <!-- 1-10 СТАРЫЕ -->
-        <div class="template-card" onclick="selectTemplate(1, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/IMG_20261115_121758_535.jpg?raw=true" alt="Зимняя сказка">
-            <div class="template-info"><div class="template-title">Зимняя сказка</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(2, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo1.JPG?raw=true" alt="Новогодний шар">
-            <div class="template-info"><div class="template-title">Новогодний шар</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(3, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo9.JPG?raw=true" alt="Новогодняя ночь">
-            <div class="template-info"><div class="template-title">Новогодняя ночь</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(4, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo8.JPG?raw=true" alt="Уютный вечер">
-            <div class="template-info"><div class="template-title">Уютный вечер</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(5, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo7.JPG?raw=true" alt="Красный телефон">
-            <div class="template-info"><div class="template-title">Красный телефон</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(6, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo4.JPG?raw=true" alt="С Новым годом!">
-            <div class="template-info"><div class="template-title">Красная машина</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(7, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo5.JPG?raw=true" alt="2027">
-            <div class="template-info"><div class="template-title">2027</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(8, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo6.JPG?raw=true" alt="Красная машинка">
-            <div class="template-info"><div class="template-title">С новым годом!</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(9, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo3.JPG?raw=true" alt="Красное и черное">
-            <div class="template-info"><div class="template-title">Красное чёрное</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(10, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo2.JPG?raw=true" alt="Розовый праздник">
-            <div class="template-info"><div class="template-title">Розовый праздник</div></div>
-        </div>
+        <div class="template-card" onclick="selectTemplate(1, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/IMG_20261115_121758_535.jpg?raw=true" alt="Зимняя сказка"><div class="template-info"><div class="template-title">Зимняя сказка</div></div></div>
+        <div class="template-card" onclick="selectTemplate(2, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo1.JPG?raw=true" alt="Новогодний шар"><div class="template-info"><div class="template-title">Новогодний шар</div></div></div>
+        <div class="template-card" onclick="selectTemplate(3, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo9.JPG?raw=true" alt="Новогодняя ночь"><div class="template-info"><div class="template-title">Новогодняя ночь</div></div></div>
+        <div class="template-card" onclick="selectTemplate(4, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo8.JPG?raw=true" alt="Уютный вечер"><div class="template-info"><div class="template-title">Уютный вечер</div></div></div>
+        <div class="template-card" onclick="selectTemplate(5, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo7.JPG?raw=true" alt="Красный телефон"><div class="template-info"><div class="template-title">Красный телефон</div></div></div>
+        <div class="template-card" onclick="selectTemplate(6, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo4.JPG?raw=true" alt="С Новым годом!"><div class="template-info"><div class="template-title">Красная машина</div></div></div>
+        <div class="template-card" onclick="selectTemplate(7, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo5.JPG?raw=true" alt="2027"><div class="template-info"><div class="template-title">2027</div></div></div>
+        <div class="template-card" onclick="selectTemplate(8, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo6.JPG?raw=true" alt="Красная машинка"><div class="template-info"><div class="template-title">С новым годом!</div></div></div>
+        <div class="template-card" onclick="selectTemplate(9, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo3.JPG?raw=true" alt="Красное и черное"><div class="template-info"><div class="template-title">Красное чёрное</div></div></div>
+        <div class="template-card" onclick="selectTemplate(10, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo2.JPG?raw=true" alt="Розовый праздник"><div class="template-info"><div class="template-title">Розовый праздник</div></div></div>
 
         <!-- 11-26 НОВЫЕ -->
-        <div class="template-card" onclick="selectTemplate(11, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo10.JPG?raw=true" alt="Новогодние серьги">
-            <div class="template-info"><div class="template-title">Новогодние серьги</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(12, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo11.JPG?raw=true" alt="Красный кокошник">
-            <div class="template-info"><div class="template-title">Красный кокошник</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(13, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo12.JPG?raw=true" alt="Бант пояс">
-            <div class="template-info"><div class="template-title">Бант пояс</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(14, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo13.JPG?raw=true" alt="В Новогоднем шаре">
-            <div class="template-info"><div class="template-title">В Новогоднем шаре</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(15, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo14.JPG?raw=true" alt="Шикарный бант">
-            <div class="template-info"><div class="template-title">Шикарный бант</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(16, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo15.JPG?raw=true" alt="В шаре">
-            <div class="template-info"><div class="template-title">В шаре</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(17, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo16.JPG?raw=true" alt="Варежки">
-            <div class="template-info"><div class="template-title">Варежки</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(18, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo17.JPG?raw=true" alt="Платье серебро">
-            <div class="template-info"><div class="template-title">Платье серебро</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(19, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo18.JPG?raw=true" alt="Студия свитер">
-            <div class="template-info"><div class="template-title">Студия свитер</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(20, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo19.JPG?raw=true" alt="Кокошник">
-            <div class="template-info"><div class="template-title">Кокошник</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(21, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo20.JPG?raw=true" alt="Вкусный леденец">
-            <div class="template-info"><div class="template-title">Вкусный леденец</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(22, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo21.JPG?raw=true" alt="Леденец">
-            <div class="template-info"><div class="template-title">Леденец</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(23, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo22.JPG?raw=true" alt="В шаре">
-            <div class="template-info"><div class="template-title">В шаре</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(24, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo23.JPG?raw=true" alt="Красный бант">
-            <div class="template-info"><div class="template-title">Красный бант</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(25, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo24.JPG?raw=true" alt="Новогодний блеск">
-            <div class="template-info"><div class="template-title">Новогодний блеск</div></div>
-        </div>
-        <div class="template-card" onclick="selectTemplate(26, this)">
-            <img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo25.JPG?raw=true" alt="Яблоки на снегу">
-            <div class="template-info"><div class="template-title">Яблоки на снегу</div></div>
-        </div>
+        <div class="template-card" onclick="selectTemplate(11, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo10.JPG?raw=true" alt="Новогодние серьги"><div class="template-info"><div class="template-title">Новогодние серьги</div></div></div>
+        <div class="template-card" onclick="selectTemplate(12, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo11.JPG?raw=true" alt="Красный кокошник"><div class="template-info"><div class="template-title">Красный кокошник</div></div></div>
+        <div class="template-card" onclick="selectTemplate(13, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo12.JPG?raw=true" alt="Бант пояс"><div class="template-info"><div class="template-title">Бант пояс</div></div></div>
+        <div class="template-card" onclick="selectTemplate(14, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo13.JPG?raw=true" alt="В Новогоднем шаре"><div class="template-info"><div class="template-title">В Новогоднем шаре</div></div></div>
+        <div class="template-card" onclick="selectTemplate(15, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo14.JPG?raw=true" alt="Шикарный бант"><div class="template-info"><div class="template-title">Шикарный бант</div></div></div>
+        <div class="template-card" onclick="selectTemplate(16, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo15.JPG?raw=true" alt="В шаре"><div class="template-info"><div class="template-title">В шаре</div></div></div>
+        <div class="template-card" onclick="selectTemplate(17, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo16.JPG?raw=true" alt="Варежки"><div class="template-info"><div class="template-title">Варежки</div></div></div>
+        <div class="template-card" onclick="selectTemplate(18, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo17.JPG?raw=true" alt="Платье серебро"><div class="template-info"><div class="template-title">Платье серебро</div></div></div>
+        <div class="template-card" onclick="selectTemplate(19, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo18.JPG?raw=true" alt="Студия свитер"><div class="template-info"><div class="template-title">Студия свитер</div></div></div>
+        <div class="template-card" onclick="selectTemplate(20, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo19.JPG?raw=true" alt="Кокошник"><div class="template-info"><div class="template-title">Кокошник</div></div></div>
+        <div class="template-card" onclick="selectTemplate(21, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo20.JPG?raw=true" alt="Вкусный леденец"><div class="template-info"><div class="template-title">Вкусный леденец</div></div></div>
+        <div class="template-card" onclick="selectTemplate(22, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo21.JPG?raw=true" alt="Леденец"><div class="template-info"><div class="template-title">Леденец</div></div></div>
+        <div class="template-card" onclick="selectTemplate(23, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo22.JPG?raw=true" alt="В шаре"><div class="template-info"><div class="template-title">В шаре</div></div></div>
+        <div class="template-card" onclick="selectTemplate(24, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo23.JPG?raw=true" alt="Красный бант"><div class="template-info"><div class="template-title">Красный бант</div></div></div>
+        <div class="template-card" onclick="selectTemplate(25, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo24.JPG?raw=true" alt="Новогодний блеск"><div class="template-info"><div class="template-title">Новогодний блеск</div></div></div>
+        <div class="template-card" onclick="selectTemplate(26, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo25.JPG?raw=true" alt="Яблоки на снегу"><div class="template-info"><div class="template-title">Яблоки на снегу</div></div></div>
     </div>
 
     <div class="action-section" id="actionSection">
         <h3>Настройки</h3>
-        
         <div class="setting-group">
-            <label class="checkbox-label">
-                <input type="checkbox" id="hairColorCheckbox">
-                Сменить цвет волос
-            </label>
-            <select id="hairColor" class="select-box">
-                <option value="blonde">Блонд</option>
-                <option value="brunette">Брюнетка</option>
-                <option value="redhead">Рыжий</option>
-                <option value="black">Черный</option>
-                <option value="pink">Розовый</option>
-            </select>
+            <label class="checkbox-label"><input type="checkbox" id="hairColorCheckbox">Сменить цвет волос</label>
+            <select id="hairColor" class="select-box"><option value="blonde">Блонд</option><option value="brunette">Брюнетка</option><option value="redhead">Рыжий</option><option value="black">Черный</option><option value="pink">Розовый</option></select>
         </div>
-
         <div class="setting-group">
-            <label class="checkbox-label">
-                <input type="checkbox" id="hairStyleCheckbox">
-                Изменить структуру волос
-            </label>
-            <select id="hairStyle" class="select-box">
-                <option value="straight">Прямые</option>
-                <option value="curly">Кудрявые</option>
-                <option value="wavy">Волнистые</option>
-            </select>
+            <label class="checkbox-label"><input type="checkbox" id="hairStyleCheckbox">Изменить структуру волос</label>
+            <select id="hairStyle" class="select-box"><option value="straight">Прямые</option><option value="curly">Кудрявые</option><option value="wavy">Волнистые</option></select>
         </div>
-
         <div class="setting-group">
-            <label class="checkbox-label">
-                <input type="checkbox" id="bodyCheckbox">
-                Изменить телосложение
-            </label>
-            <select id="bodyType" class="select-box">
-                <option value="slim">Стройная (42-44)</option>
-                <option value="average">Среднее (46-48)</option>
-                <option value="curvy">Пышные формы (50+)</option>
-            </select>
+            <label class="checkbox-label"><input type="checkbox" id="bodyCheckbox">Изменить телосложение</label>
+            <select id="bodyType" class="select-box"><option value="slim">Стройная (42-44)</option><option value="average">Среднее (46-48)</option><option value="curvy">Пышные формы (50+)</option></select>
         </div>
 
         <input type="file" id="fileInput" accept="image/*" style="display: none;">
         <button class="upload-btn" id="uploadBtn">Выбрать фото</button>
-        
         <img id="preview" alt="Ваше фото" />
         <button id="resetBtn">Выбрать другое фото</button>
         
-        <!-- БЛОК С ЦЕНОЙ ДЛЯ ЮKASSA -->
         <div class="price-tag" id="priceTag">Стоимость генерации: 50 ₽</div>
         <button id="payBtn">Сгенерировать</button>
     </div>
 
+    <!-- БЛОК ОЖИДАНИЯ ОПЛАТЫ С КНОПКОЙ ССЫЛКОЙ -->
+    <div id="waitingSection">
+        <h3 style="color: #f1c40f; margin-top: 0;">⏳ Ожидаем оплату</h3>
+        <p style="font-size: 14px; color: #ccc;">Если страница оплаты не открылась автоматически, нажмите кнопку ниже. После оплаты фото придет в чат с ботом!</p>
+        <a href="#" id="gotoPayBtn" target="_blank">Перейти к оплате</a>
+    </div>
+
     <div id="loader">⏳ Нейросеть работает... Подождите 20-30 секунд.</div>
+    
     <div id="resultSection">
         <h3>Ваш результат:</h3>
         <img id="resultImage" alt="Результат" />
@@ -209,29 +114,19 @@
 
     <script>
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { showAlert: function(msg) { alert(msg); }, initDataUnsafe: {}, openLink: function(url) { window.open(url, '_blank'); } };
-        
-        // ВАЖНО: Теперь отправляем запрос на создание платежа, а не на генерацию
         const API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment"; 
         const userId = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
 
         let selectedTemplateId = null;
         let compressedBase64 = null;
 
-        document.getElementById('hairColorCheckbox').addEventListener('change', function(e) {
-            document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none';
-        });
-        document.getElementById('hairStyleCheckbox').addEventListener('change', function(e) {
-            document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none';
-        });
-        document.getElementById('bodyCheckbox').addEventListener('change', function(e) {
-            document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none';
-        });
+        document.getElementById('hairColorCheckbox').addEventListener('change', function(e) { document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none'; });
+        document.getElementById('hairStyleCheckbox').addEventListener('change', function(e) { document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none'; });
+        document.getElementById('bodyCheckbox').addEventListener('change', function(e) { document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none'; });
 
         window.selectTemplate = function(id, element) {
             selectedTemplateId = id;
-            document.querySelectorAll('.template-card').forEach(function(card) {
-                card.classList.remove('selected');
-            });
+            document.querySelectorAll('.template-card').forEach(function(card) { card.classList.remove('selected'); });
             element.classList.add('selected');
             
             var actionSection = document.getElementById('actionSection');
@@ -245,6 +140,7 @@
             document.getElementById('fileInput').value = '';
             document.getElementById('resultSection').style.display = 'none';
             document.getElementById('hint').style.display = 'none';
+            document.getElementById('waitingSection').style.display = 'none';
             compressedBase64 = null;
             
             actionSection.scrollIntoView({ behavior: 'smooth' });
@@ -266,11 +162,8 @@
                     var max_size = 1024;
                     var width = img.width;
                     var height = img.height;
-                    if (width > height) {
-                        if (width > max_size) { height *= max_size / width; width = max_size; }
-                    } else {
-                        if (height > max_size) { width *= max_size / height; height = max_size; }
-                    }
+                    if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } } 
+                    else { if (height > max_size) { width *= max_size / height; height = max_size; } }
                     canvas.width = width;
                     canvas.height = height;
                     ctx.drawImage(img, 0, 0, width, height);
@@ -290,7 +183,6 @@
             reader.readAsDataURL(file);
         });
 
-        // НОВАЯ ЛОГИКА ОПЛАТЫ
         document.getElementById('payBtn').addEventListener('click', async function() {
             if (!compressedBase64) return;
 
@@ -301,7 +193,6 @@
             const bodyCheck = document.getElementById('bodyCheckbox').checked;
             const bodyVal = document.getElementById('bodyType').value;
 
-            // Скрываем интерфейс, показываем лоадер
             document.getElementById('payBtn').style.display = 'none';
             document.getElementById('resetBtn').style.display = 'none';
             document.getElementById('priceTag').style.display = 'none';
@@ -326,16 +217,17 @@
 
                 var data = await response.json();
                 
-                // Если бэк вернул ссылку на оплату
                 if (data.payment_url) {
-                    tg.showAlert("Переходим к оплате...");
-                    // Открываем ссылку ЮKassa
-                    tg.openLink(data.payment_url);
+                    // Скрываем лоадер, показываем блок с кнопкой оплаты
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('waitingSection').style.display = 'block';
                     
-                    // Меняем лоадер на сообщение об ожидании оплаты
-                    document.getElementById('loader').innerText = "⏳ Ожидаем подтверждения оплаты...\nПосле оплаты фото придет в чат с ботом!";
+                    // Прописываем ссылку в кнопку
+                    document.getElementById('gotoPayBtn').href = data.payment_url;
+                    
+                    // Пытаемся открыть автоматически
+                    tg.openLink(data.payment_url);
                 } else {
-                    // Если ошибка
                     tg.showAlert("Ошибка: " + (data.error || "Неизвестная ошибка"));
                     resetUI();
                 }
@@ -350,7 +242,6 @@
             document.getElementById('payBtn').style.display = 'block';
             document.getElementById('resetBtn').style.display = 'block';
             document.getElementById('loader').style.display = 'none';
+            document.getElementById('waitingSection').style.display = 'none';
         }
-    </script>
-</body>
-</html>
+        
