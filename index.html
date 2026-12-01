@@ -31,6 +31,8 @@
 
         #waitingSection { display: none; margin-top: 20px; background: #2c2c2e; padding: 20px; border-radius: 12px; }
         #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; display: block; box-sizing: border-box; margin-top: 15px; }
+        .vpn-note { background: #4a3a10; border-left: 4px solid #f1c40f; color: #ffe08a; font-size: 13px;
+                    text-align: left; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.45; }
 
         #resultSection { display: none; margin-top: 20px; }
         #resultImage { max-width: 100%; border-radius: 12px; border: 2px solid #28a745; }
@@ -100,9 +102,17 @@
     </div>
 
     <div id="waitingSection">
-        <h3 style="color: #f1c40f; margin-top: 0;">⏳ Ожидаем оплату</h3>
-        <p style="font-size: 14px; color: #ccc;">Если страница оплаты не открылась автоматически, нажмите кнопку ниже. После оплаты фото придет в чат с ботом!</p>
-        <button id="gotoPayBtn">Перейти к оплате</button>
+        <h3 style="color: #f1c40f; margin-top: 0;">⏳ Остался один шаг</h3>
+        <div class="vpn-note">
+            <b>Перед оплатой выключите VPN.</b><br>
+            ЮKassa не открывает страницу оплаты с иностранных адресов — будет белый экран.
+        </div>
+        <p style="font-size: 14px; color: #ccc; margin-bottom: 0;">
+            1. Выключите VPN на телефоне.<br>
+            2. Нажмите кнопку ниже.<br>
+            3. После оплаты VPN можно включить обратно — фото придёт в чат с ботом.
+        </p>
+        <button id="gotoPayBtn">Оплатить 50 ₽</button>
     </div>
 
     <div id="loader">⏳ Нейросеть работает... Подождите 20-30 секунд.</div>
@@ -369,7 +379,8 @@
             document.getElementById('loader').style.display = 'none';
             document.getElementById('waitingSection').style.display = 'block';
             document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
-            openPaymentUrl(currentPaymentUrl);
+            // Оплату НЕ открываем автоматически: сначала человек должен выключить VPN,
+            // иначе ЮKassa покажет белый экран и решит, что бот сломан.
         });
 
         function resetUI() {
