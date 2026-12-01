@@ -103,11 +103,11 @@
 
     <div id="waitingSection">
         <h3 style="color: #f1c40f; margin-top: 0;">⏳ Остался один шаг</h3>
-        <div class="vpn-note">
+        <div class="vpn-note" id="vpnNote">
             <b>Перед оплатой выключите VPN.</b><br>
             ЮKassa не открывает страницу оплаты с иностранных адресов — будет белый экран.
         </div>
-        <p style="font-size: 14px; color: #ccc; margin-bottom: 0;">
+        <p id="waitingHint" style="font-size: 14px; color: #ccc; margin-bottom: 0;">
             1. Выключите VPN на телефоне.<br>
             2. Нажмите кнопку ниже.<br>
             3. После оплаты VPN можно включить обратно — фото придёт в чат с ботом.
@@ -135,6 +135,7 @@
         var selectedTemplateId = null;
         var compressedBase64 = null;
         var currentPaymentUrl = null;
+        var currentIsInvoice = false;
 
         function showError(msg) {
             var box = document.getElementById('errorBox');
@@ -277,8 +278,28 @@
             if (!win) window.location.href = url;
         }
 
+        /** Счёт внутри Telegram: нативное окно, страница ЮKassa не нужна. */
+        function openInvoice(link) {
+            if (tg && typeof tg.openInvoice === 'function') {
+                try {
+                    tg.openInvoice(link, function (status) {
+                        if (status === 'paid') {
+                            showAlertSafe('Оплата прошла! Готовлю фото — пришлю в этот чат через полминуты.');
+                        }
+                    });
+                    return;
+                } catch (e) {}
+            }
+            openPaymentUrl(link);
+        }
+
         document.getElementById('gotoPayBtn').addEventListener('click', function () {
-            if (currentPaymentUrl) openPaymentUrl(currentPaymentUrl);
+            if (!currentPaymentUrl) return;
+            if (currentIsInvoice) {
+                openInvoice(currentPaymentUrl);
+            } else {
+                openPaymentUrl(currentPaymentUrl);
+            }
         });
 
         document.getElementById('payBtn').addEventListener('click', async function () {
@@ -367,6 +388,20 @@
                 return;
             }
 
+            // Оплата счётом внутри Telegram: ни браузера, ни VPN.
+            if (data && data.invoice_url) {
+                currentPaymentUrl = data.invoice_url;
+                currentIsInvoice = true;
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('vpnNote').style.display = 'none';
+                document.getElementById('waitingHint').innerText =
+                    'Оплатите в открывшемся окне Telegram.\nФото придёт в этот чат примерно через 30 секунд.';
+                document.getElementById('waitingSection').style.display = 'block';
+                document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
+                openInvoice(data.invoice_url);
+                return;
+            }
+
             if (!data || !data.payment_url) {
                 document.getElementById('loader').style.display = 'none';
                 showAlertSafe('Сервер не вернул ссылку на оплату. Попробуйте ещё раз.');
@@ -376,7 +411,11 @@
             }
 
             currentPaymentUrl = data.payment_url;
+            currentIsInvoice = false;
             document.getElementById('loader').style.display = 'none';
+            document.getElementById('vpnNote').style.display = 'block';
+            document.getElementById('waitingHint').innerText =
+                '1. Выключите VPN на телефоне.\n2. Нажмите кнопку ниже.\n3. После оплаты VPN можно включить обратно — фото придёт в чат с ботом.';
             document.getElementById('waitingSection').style.display = 'block';
             document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
             // Оплату НЕ открываем автоматически: сначала человек должен выключить VPN,
