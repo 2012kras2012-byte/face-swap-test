@@ -249,7 +249,8 @@
             cost: 50,
             packages: [],
             method: 'card',
-            starsEnabled: false
+            starsEnabled: false,
+            fiatEnabled: true
         };
 
         /* ---------------- Telegram ---------------- */
@@ -747,6 +748,13 @@
                     if (cfg.stars_enabled) {
                         state.starsEnabled = true;
                         document.getElementById('starsMethod').hidden = false;
+                    }
+                    if (cfg.fiat_enabled === false) {
+                        state.fiatEnabled = false;
+                        var cardBtn = document.querySelector('.method[data-method="card"]');
+                        if (cardBtn) cardBtn.hidden = true;
+                        document.getElementById('cardNote').style.display = 'none';
+                        setMethod('stars');
                     }
                     if (cfg.costs && cfg.costs.simple) {
                         state.cost = cfg.costs.simple.cost;
