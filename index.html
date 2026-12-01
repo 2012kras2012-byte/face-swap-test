@@ -11,9 +11,12 @@
 
         .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 6px; }
         .brand { font-size: 17px; font-weight: bold; }
+        .topbar-actions { display: flex; align-items: center; gap: 8px; }
         .wallet-chip { display: flex; align-items: center; gap: 6px; background: #2c2c2e; color: #ffd700;
-                       border: 1px solid #3a3a3c; border-radius: 20px; padding: 8px 14px; font-size: 15px;
+                       border: 1px solid #3a3a3c; border-radius: 20px; padding: 8px 13px; font-size: 15px;
                        font-weight: bold; cursor: pointer; }
+        .topup-btn { background: #2481cc; color: white; border: none; border-radius: 20px; padding: 9px 13px;
+                     font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
         .coin { font-size: 14px; }
 
         h2 { margin-bottom: 5px; font-size: 20px;}
@@ -71,6 +74,12 @@
         .pkg.popular .pkg-price { background: #28a745; }
 
         .section-title { font-size: 15px; font-weight: bold; margin: 22px 0 10px; }
+
+        .pay-methods { display: flex; gap: 8px; margin-bottom: 12px; }
+        .method { flex: 1; background: #2c2c2e; color: #aaa; border: 2px solid #3a3a3c; border-radius: 12px;
+                  padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .method.active { color: white; border-color: #2481cc; background: #1f3a54; }
+        .method[hidden] { display: none; }
         .tx { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2c2c2e; font-size: 13px; }
         .tx-desc { color: #ddd; }
         .tx-date { color: #777; font-size: 11px; }
@@ -104,7 +113,10 @@
 <body>
     <div class="topbar">
         <div class="brand">Нейрофотосессия</div>
-        <button class="wallet-chip" id="walletBtn">◎ <span id="balanceChip">—</span></button>
+        <div class="topbar-actions">
+            <button class="wallet-chip" id="walletBtn">◎ <span id="balanceChip">—</span></button>
+            <button class="topup-btn" id="topupBtn">+ Пополнить</button>
+        </div>
     </div>
 
     <div id="catalogView">
@@ -145,7 +157,16 @@
         </div>
 
         <div class="section-title">Пополнить</div>
+        <div class="pay-methods" id="payMethods">
+            <button class="method active" data-method="card">Картой</button>
+            <button class="method" data-method="stars" id="starsMethod" hidden>★ Звёздами</button>
+        </div>
         <div class="packages" id="packages"></div>
+        <div class="vpn-note" id="cardNote" style="margin-top: 14px;">
+            <b>Оплата картой: выключите VPN на минуту.</b><br>
+            Форму ввода карты делает ЮKassa, и она не открывается с иностранных адресов.
+            После оплаты VPN можно включить обратно — токены зачислятся сами.
+        </div>
 
         <div class="section-title">История</div>
         <div id="history"><div class="empty">Пока пусто</div></div>
@@ -226,7 +247,9 @@
             isInvoice: false,
             balance: 0,
             cost: 50,
-            packages: []
+            packages: [],
+            method: 'card',
+            starsEnabled: false
         };
 
         /* ---------------- Telegram ---------------- */
@@ -431,10 +454,40 @@
             openPaymentUrl(link);
         }
 
+        function showPayInstruction(packageId) {
+            var pkg = null;
+            for (var i = 0; i < state.packages.length; i++) {
+                if (state.packages[i].id === packageId) pkg = state.packages[i];
+            }
+
+            var stars = (state.method === 'stars');
+
+            document.getElementById('waitingSection').style.display = 'block';
+            document.getElementById('vpnNote').style.display = stars ? 'none' : 'block';
+            document.getElementById('waitingHint').innerText = stars
+                ? '1. Нажмите кнопку ниже.\n2. Оплатите звёздами в окне Telegram.\n3. Токены зачислятся сразу, VPN можно не выключать.'
+                : '1. Выключите VPN на телефоне.\n2. Нажмите кнопку ниже и оплатите картой.\n3. После оплаты VPN можно включить обратно — токены зачислятся сами.';
+
+            var btn = document.getElementById('gotoPayBtn');
+            btn.style.display = 'block';
+            if (stars) {
+                btn.innerText = pkg ? ('Оплатить ★ ' + pkg.stars) : 'Оплатить звёздами';
+            } else {
+                btn.innerText = pkg ? ('Оплатить ' + pkg.price_rub + ' ₽') : 'Оплатить';
+            }
+
+            document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
         document.getElementById('gotoPayBtn').addEventListener('click', function () {
             if (!state.paymentUrl) return;
             if (state.isInvoice) {
-                openInvoice(state.paymentUrl, refreshWallet);
+                openInvoice(state.paymentUrl, function () {
+                    toast('Оплата прошла, начисляю токены...');
+                    setTimeout(refreshWallet, 1500);
+                    setTimeout(refreshWallet, 4000);
+                    setTimeout(refreshWallet, 8000);
+                });
             } else {
                 openPaymentUrl(state.paymentUrl);
             }
@@ -486,12 +539,15 @@
             var html = '';
             for (var i = 0; i < state.packages.length; i++) {
                 var p = state.packages[i];
+                var priceLabel = (state.method === 'stars' && p.stars)
+                    ? ('★ ' + p.stars)
+                    : (p.price_rub + ' ₽');
                 html += '<div class="pkg' + (p.popular ? ' popular' : '') + '" data-id="' + p.id + '">' +
                         (p.popular ? '<div class="pkg-badge">Выгодно</div>' : '') +
                         '<div class="pkg-name">' + p.name + '</div>' +
                         '<div class="pkg-tokens">' + p.total + '</div>' +
                         '<div class="pkg-bonus">' + (p.bonus ? '+' + p.bonus + ' бонус' : '') + '</div>' +
-                        '<div class="pkg-price">' + p.price_rub + ' ₽</div></div>';
+                        '<div class="pkg-price">' + priceLabel + '</div></div>';
             }
             box.innerHTML = html;
 
@@ -501,6 +557,18 @@
                     buyPackage(this.getAttribute('data-id'));
                 });
             }
+        }
+
+        function setMethod(method) {
+            state.method = method;
+
+            var buttons = document.querySelectorAll('.method');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.toggle('active', buttons[i].getAttribute('data-method') === method);
+            }
+
+            document.getElementById('cardNote').style.display = (method === 'stars') ? 'none' : 'block';
+            renderPackages();
         }
 
         function buyPackage(packageId) {
@@ -514,7 +582,12 @@
             fetch(API_BASE + "/topup", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: userId, init_data: getInitData(), package_id: packageId })
+                body: JSON.stringify({
+                    user_id: userId,
+                    init_data: getInitData(),
+                    package_id: packageId,
+                    method: state.method
+                })
             })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
                 .then(function (res) {
@@ -526,12 +599,9 @@
                     if (res.data.invoice_url) {
                         state.paymentUrl = res.data.invoice_url;
                         state.isInvoice = true;
-                        openInvoice(res.data.invoice_url, function () {
-                            toast('Оплата прошла, начисляю токены...');
-                            setTimeout(refreshWallet, 1500);
-                            setTimeout(refreshWallet, 4000);
-                        });
-                        setTimeout(refreshWallet, 4000);
+                        // Счёт НЕ открываем сразу: сначала человек должен выключить VPN,
+                        // иначе ЮKassa покажет белый экран на вводе карты.
+                        showPayInstruction(packageId);
                         return;
                     }
                     if (res.data.payment_url) {
@@ -571,7 +641,17 @@
         }
 
         document.getElementById('walletBtn').addEventListener('click', showWallet);
+        document.getElementById('topupBtn').addEventListener('click', showWallet);
         document.getElementById('backBtn').addEventListener('click', hideWallet);
+
+        (function bindMethods() {
+            var buttons = document.querySelectorAll('.method');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].addEventListener('click', function () {
+                    setMethod(this.getAttribute('data-method'));
+                });
+            }
+        })();
 
         /* ---------------- Генерация ---------------- */
 
@@ -663,13 +743,17 @@
                     if (!cfg) return;
                     if (cfg.packages) {
                         state.packages = cfg.packages;
-                        renderPackages();
+                    }
+                    if (cfg.stars_enabled) {
+                        state.starsEnabled = true;
+                        document.getElementById('starsMethod').hidden = false;
                     }
                     if (cfg.costs && cfg.costs.simple) {
                         state.cost = cfg.costs.simple.cost;
                         document.getElementById('walletCost').innerText = state.cost;
                         document.getElementById('priceTag').innerText = 'Стоимость: ' + state.cost + ' токенов';
                     }
+                    renderPackages();
                 })
                 .catch(function () {});
         }
