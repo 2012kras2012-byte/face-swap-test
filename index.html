@@ -14,7 +14,7 @@
         .template-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
         .template-info { padding: 8px; }
         .template-title { font-size: 12px; font-weight: bold; }
-        
+
         .action-section { margin-top: 25px; display: none; text-align: left; background: #2c2c2e; padding: 15px; border-radius: 12px; }
         .action-section h3 { text-align: center; margin-top: 0; }
         .setting-group { margin-bottom: 15px; background: #1c1c1e; padding: 10px; border-radius: 8px; }
@@ -25,23 +25,26 @@
         .upload-btn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; }
         #preview { max-width: 100%; border-radius: 12px; margin-top: 15px; display: none; }
         #resetBtn { background-color: #e74c3c; color: white; border: none; padding: 10px; font-size: 14px; border-radius: 8px; width: 100%; margin-top: 10px; display: none; cursor: pointer; }
-        
+
         .price-tag { color: #ffd700; font-size: 18px; font-weight: bold; text-align: center; margin-top: 15px; display: none; }
         #payBtn { background-color: #28a745; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; margin-top: 5px; display: none; cursor: pointer; }
-        
+
         #waitingSection { display: none; margin-top: 20px; background: #2c2c2e; padding: 20px; border-radius: 12px; }
-        #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; text-decoration: none; display: block; box-sizing: border-box; margin-top: 15px; }
+        #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; display: block; box-sizing: border-box; margin-top: 15px; }
 
         #resultSection { display: none; margin-top: 20px; }
         #resultImage { max-width: 100%; border-radius: 12px; border: 2px solid #28a745; }
         #loader { display: none; margin-top: 20px; font-size: 18px; color: #f1c40f; white-space: pre-line; }
         #hint { font-size: 14px; color: #28a745; margin-top: 10px; display: none; }
+
+        #errorBox { display: none; margin-top: 15px; padding: 12px; border-radius: 10px; background: #3a1c1c;
+                    color: #ff8a80; font-size: 13px; text-align: left; white-space: pre-wrap; word-break: break-word;
+                    -webkit-user-select: text; user-select: text; }
     </style>
 </head>
 <body>
     <h2>Выберите стиль</h2>
     <div class="gallery">
-        <!-- 1-10 СТАРЫЕ -->
         <div class="template-card" onclick="selectTemplate(1, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/IMG_20261115_121758_535.jpg?raw=true" alt="Зимняя сказка"><div class="template-info"><div class="template-title">Зимняя сказка</div></div></div>
         <div class="template-card" onclick="selectTemplate(2, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo1.JPG?raw=true" alt="Новогодний шар"><div class="template-info"><div class="template-title">Новогодний шар</div></div></div>
         <div class="template-card" onclick="selectTemplate(3, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo9.JPG?raw=true" alt="Новогодняя ночь"><div class="template-info"><div class="template-title">Новогодняя ночь</div></div></div>
@@ -53,7 +56,6 @@
         <div class="template-card" onclick="selectTemplate(9, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo3.JPG?raw=true" alt="Красное и черное"><div class="template-info"><div class="template-title">Красное чёрное</div></div></div>
         <div class="template-card" onclick="selectTemplate(10, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo2.JPG?raw=true" alt="Розовый праздник"><div class="template-info"><div class="template-title">Розовый праздник</div></div></div>
 
-        <!-- 11-26 НОВЫЕ -->
         <div class="template-card" onclick="selectTemplate(11, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo10.JPG?raw=true" alt="Новогодние серьги"><div class="template-info"><div class="template-title">Новогодние серьги</div></div></div>
         <div class="template-card" onclick="selectTemplate(12, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo11.JPG?raw=true" alt="Красный кокошник"><div class="template-info"><div class="template-title">Красный кокошник</div></div></div>
         <div class="template-card" onclick="selectTemplate(13, this)"><img src="https://github.com/2012kras2012-byte/face-swap-test/blob/main/Photo12.JPG?raw=true" alt="Бант пояс"><div class="template-info"><div class="template-title">Бант пояс</div></div></div>
@@ -91,19 +93,20 @@
         <button class="upload-btn" id="uploadBtn">Выбрать фото</button>
         <img id="preview" alt="Ваше фото" />
         <button id="resetBtn">Выбрать другое фото</button>
-        
+
         <div class="price-tag" id="priceTag">Стоимость генерации: 50 ₽</div>
         <button id="payBtn">Сгенерировать</button>
+        <div id="errorBox"></div>
     </div>
 
     <div id="waitingSection">
         <h3 style="color: #f1c40f; margin-top: 0;">⏳ Ожидаем оплату</h3>
         <p style="font-size: 14px; color: #ccc;">Если страница оплаты не открылась автоматически, нажмите кнопку ниже. После оплаты фото придет в чат с ботом!</p>
-        <button id="gotoPayBtn" style="background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 15px;">Перейти к оплате</button>
+        <button id="gotoPayBtn">Перейти к оплате</button>
     </div>
 
     <div id="loader">⏳ Нейросеть работает... Подождите 20-30 секунд.</div>
-    
+
     <div id="resultSection">
         <h3>Ваш результат:</h3>
         <img id="resultImage" alt="Результат" />
@@ -111,25 +114,72 @@
     </div>
 
     <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : { 
-            showAlert: function(msg) { alert(msg); }, 
-            initDataUnsafe: {}, 
-            openLink: function(url) { window.open(url, '_blank'); } 
-        };
-        
-        const API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment"; 
-        const userId = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : null;
+        var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+        if (tg) {
+            try { tg.ready(); } catch (e) {}
+            try { tg.expand(); } catch (e) {}
+        }
 
-        let selectedTemplateId = null;
-        let compressedBase64 = null;
-        let currentPaymentUrl = null;
+        var API_URL = "https://face-iv2026.waw0.amvera.tech/api/create_payment";
 
-        window.selectTemplate = function(id, element) {
+        var selectedTemplateId = null;
+        var compressedBase64 = null;
+        var currentPaymentUrl = null;
+
+        function showError(msg) {
+            var box = document.getElementById('errorBox');
+            box.innerText = msg;
+            box.style.display = 'block';
+        }
+
+        function clearError() {
+            document.getElementById('errorBox').style.display = 'none';
+        }
+
+        function showAlertSafe(msg) {
+            if (tg && tg.showAlert) {
+                try { tg.showAlert(msg); return; } catch (e) {}
+            }
+            alert(msg);
+        }
+
+        /**
+         * Telegram ID берём в момент нажатия кнопки, а не при загрузке страницы:
+         * к этому времени данные Mini App уже точно пришли.
+         * Первый способ — initDataUnsafe, второй — разбор строки initData.
+         */
+        function getTgUserId() {
+            if (!tg) return null;
+
+            var u = null;
+            try { u = tg.initDataUnsafe && tg.initDataUnsafe.user; } catch (e) {}
+            if (u && u.id) return u.id;
+
+            var initData = "";
+            try { initData = tg.initData || ""; } catch (e) {}
+            if (initData) {
+                try {
+                    var raw = new URLSearchParams(initData).get("user");
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.id) return parsed.id;
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function getInitData() {
+            if (!tg) return "";
+            try { return tg.initData || ""; } catch (e) { return ""; }
+        }
+
+        window.selectTemplate = function (id, element) {
             selectedTemplateId = id;
             var cards = document.querySelectorAll('.template-card');
             for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('selected'); }
             element.classList.add('selected');
-            
+
             document.getElementById('actionSection').style.display = 'block';
             document.getElementById('preview').style.display = 'none';
             document.getElementById('priceTag').style.display = 'none';
@@ -140,114 +190,186 @@
             document.getElementById('resultSection').style.display = 'none';
             document.getElementById('hint').style.display = 'none';
             document.getElementById('waitingSection').style.display = 'none';
+            document.getElementById('loader').style.display = 'none';
+            clearError();
             compressedBase64 = null;
-            
+
             document.getElementById('actionSection').scrollIntoView({ behavior: 'smooth' });
         };
 
-        document.getElementById('hairColorCheckbox').addEventListener('change', function(e) { document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none'; });
-        document.getElementById('hairStyleCheckbox').addEventListener('change', function(e) { document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none'; });
-        document.getElementById('bodyCheckbox').addEventListener('change', function(e) { document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none'; });
+        document.getElementById('hairColorCheckbox').addEventListener('change', function (e) { document.getElementById('hairColor').style.display = e.target.checked ? 'block' : 'none'; });
+        document.getElementById('hairStyleCheckbox').addEventListener('change', function (e) { document.getElementById('hairStyle').style.display = e.target.checked ? 'block' : 'none'; });
+        document.getElementById('bodyCheckbox').addEventListener('change', function (e) { document.getElementById('bodyType').style.display = e.target.checked ? 'block' : 'none'; });
 
-        document.getElementById('uploadBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
-        document.getElementById('resetBtn').addEventListener('click', function() { document.getElementById('fileInput').click(); });
+        document.getElementById('uploadBtn').addEventListener('click', function () { document.getElementById('fileInput').click(); });
+        document.getElementById('resetBtn').addEventListener('click', function () { document.getElementById('fileInput').click(); });
 
-        document.getElementById('fileInput').addEventListener('change', function(event) {
+        document.getElementById('fileInput').addEventListener('change', function (event) {
             var file = event.target.files[0];
             if (!file) return;
 
+            clearError();
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('loader').innerText = "⏳ Готовим фото...";
+
             var reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 var img = new Image();
-                img.onload = function() {
-                    var canvas = document.createElement('canvas');
-                    var ctx = canvas.getContext('2d');
-                    var max_size = 1024;
+                img.onload = function () {
+                    // Сжимаем на телефоне: 1280px по длинной стороне и JPEG 0.85.
+                    // Снимок с камеры 4 МБ превращается примерно в 300 КБ.
+                    var max_size = 1280;
                     var width = img.width;
                     var height = img.height;
-                    if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } } 
-                    else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+                    if (width > height) {
+                        if (width > max_size) { height = Math.round(height * max_size / width); width = max_size; }
+                    } else {
+                        if (height > max_size) { width = Math.round(width * max_size / height); height = max_size; }
+                    }
+
+                    var canvas = document.createElement('canvas');
                     canvas.width = width;
                     canvas.height = height;
-                    ctx.drawImage(img, 0, 0, width, height);
-                    
-                    var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                    var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     compressedBase64 = dataUrl.split(',')[1];
-                    
+
                     document.getElementById('preview').src = dataUrl;
                     document.getElementById('preview').style.display = 'block';
-                    document.getElementById('uploadBtn').style.display = 'none'; 
+                    document.getElementById('uploadBtn').style.display = 'none';
                     document.getElementById('resetBtn').style.display = 'block';
                     document.getElementById('priceTag').style.display = 'block';
-                    document.getElementById('payBtn').style.display = 'block'; 
+                    document.getElementById('payBtn').style.display = 'block';
+                    document.getElementById('loader').style.display = 'none';
+                };
+                img.onerror = function () {
+                    document.getElementById('loader').style.display = 'none';
+                    showError('Не удалось открыть выбранный файл. Попробуйте другое фото.');
                 };
                 img.src = e.target.result;
+            };
+            reader.onerror = function () {
+                document.getElementById('loader').style.display = 'none';
+                showError('Не удалось прочитать файл. Попробуйте другое фото.');
             };
             reader.readAsDataURL(file);
         });
 
-        document.getElementById('gotoPayBtn').addEventListener('click', function() {
-            if (currentPaymentUrl) {
-                // Открываем во внешнем браузере с флагами для обхода белого экрана
-                if (tg.openLink) {
-                    tg.openLink(currentPaymentUrl, { try_instant_view: false, external: true });
-                } else {
-                    window.open(currentPaymentUrl, '_blank');
-                }
+        function openPaymentUrl(url) {
+            if (tg && tg.openLink) {
+                try {
+                    tg.openLink(url, { try_instant_view: false, external: true });
+                    return;
+                } catch (e) {}
             }
+            var win = window.open(url, '_blank');
+            if (!win) window.location.href = url;
+        }
+
+        document.getElementById('gotoPayBtn').addEventListener('click', function () {
+            if (currentPaymentUrl) openPaymentUrl(currentPaymentUrl);
         });
 
-        document.getElementById('payBtn').addEventListener('click', async function() {
+        document.getElementById('payBtn').addEventListener('click', async function () {
             if (!compressedBase64) return;
 
-            const hairColorCheck = document.getElementById('hairColorCheckbox').checked;
-            const hairColorVal = document.getElementById('hairColor').value;
-            const hairStyleCheck = document.getElementById('hairStyleCheckbox').checked;
-            const hairStyleVal = document.getElementById('hairStyle').value;
-            const bodyCheck = document.getElementById('bodyCheckbox').checked;
-            const bodyVal = document.getElementById('bodyType').value;
+            var userId = getTgUserId();
+            if (!userId) {
+                showAlertSafe(
+                    'Не удалось определить пользователя Telegram.\n\n' +
+                    'Откройте приложение кнопкой «Сделать фото» в чате с ботом ' +
+                    '(не по обычной ссылке и не в браузере компьютера).'
+                );
+                showError(
+                    'user_id не получен.\n' +
+                    'Telegram.WebApp: ' + (window.Telegram ? 'есть' : 'нет') + '\n' +
+                    'initData: ' + (getInitData() ? 'есть, ' + getInitData().length + ' симв.' : 'пусто')
+                );
+                return;
+            }
 
+            clearError();
             document.getElementById('payBtn').style.display = 'none';
             document.getElementById('resetBtn').style.display = 'none';
             document.getElementById('priceTag').style.display = 'none';
             document.getElementById('loader').style.display = 'block';
             document.getElementById('loader').innerText = "⏳ Создаем платеж...";
 
+            var payload = {
+                user_id: userId,
+                init_data: getInitData(),
+                template_id: selectedTemplateId,
+                image_base64: compressedBase64,
+                custom_hair_color: document.getElementById('hairColorCheckbox').checked
+                    ? document.getElementById('hairColor').value : null,
+                custom_hair_style: document.getElementById('hairStyleCheckbox').checked
+                    ? document.getElementById('hairStyle').value : null,
+                custom_body: document.getElementById('bodyCheckbox').checked
+                    ? document.getElementById('bodyType').value : null
+            };
+
+            var controller = null;
+            var timer = null;
             try {
-                var response = await fetch(API_URL, {
+                controller = new AbortController();
+                timer = setTimeout(function () { controller.abort(); }, 90000);
+            } catch (e) {
+                controller = null;
+            }
+
+            var response = null;
+            var text = "";
+            try {
+                var options = {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        image_base64: compressedBase64,
-                        template_id: selectedTemplateId,
-                        user_id: userId,
-                        custom_hair_color: hairColorCheck ? hairColorVal : null,
-                        custom_hair_style: hairStyleCheck ? hairStyleVal : null,
-                        custom_body: bodyCheck ? bodyVal : null
-                    })
-                });
+                    body: JSON.stringify(payload)
+                };
+                if (controller) options.signal = controller.signal;
 
-                var data = await response.json();
-                
-                if (data.payment_url) {
-                    currentPaymentUrl = data.payment_url;
-                    
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('waitingSection').style.display = 'block';
-                    
-                    if (tg.openLink) {
-                        tg.openLink(currentPaymentUrl, { try_instant_view: false, external: true });
-                    } else {
-                        window.open(currentPaymentUrl, '_blank');
-                    }
-                } else {
-                    tg.showAlert("Ошибка: " + (data.error || "Неизвестная ошибка"));
-                    resetUI();
-                }
-            } catch (e) {
-                tg.showAlert("Ошибка сети. Проверьте соединение.");
+                response = await fetch(API_URL, options);
+                text = await response.text();
+            } catch (err) {
+                if (timer) clearTimeout(timer);
+                var reason = (err && err.name === 'AbortError')
+                    ? 'Сервер не ответил за 90 секунд.'
+                    : 'Ошибка связи: ' + (err && err.message ? err.message : err);
+                document.getElementById('loader').style.display = 'none';
+                showAlertSafe('Не удалось отправить заказ.\n\n' + reason +
+                    '\n\nПроверьте: VPN выключен, интернет работает.');
+                showError(reason + '\n\nЕсли повторяется — откройте в браузере телефона:\n' +
+                    'https://face-iv2026.waw0.amvera.tech/api/health');
                 resetUI();
+                return;
             }
+            if (timer) clearTimeout(timer);
+
+            var data = null;
+            try { data = JSON.parse(text); } catch (e) { data = null; }
+
+            if (!response.ok) {
+                var detail = (data && data.error) ? data.error : text.slice(0, 300);
+                document.getElementById('loader').style.display = 'none';
+                showAlertSafe('Сервер ответил ошибкой (' + response.status + ').\n\n' + detail);
+                showError('HTTP ' + response.status + '\n' + detail);
+                resetUI();
+                return;
+            }
+
+            if (!data || !data.payment_url) {
+                document.getElementById('loader').style.display = 'none';
+                showAlertSafe('Сервер не вернул ссылку на оплату. Попробуйте ещё раз.');
+                showError('Ответ сервера: ' + text.slice(0, 300));
+                resetUI();
+                return;
+            }
+
+            currentPaymentUrl = data.payment_url;
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('waitingSection').style.display = 'block';
+            document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
+            openPaymentUrl(currentPaymentUrl);
         });
 
         function resetUI() {
