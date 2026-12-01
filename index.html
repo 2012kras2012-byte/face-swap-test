@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Нейрофотосессия</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
         * { box-sizing: border-box; }
         body { background-color: #1c1c1e; color: white; font-family: sans-serif; padding: 0 15px 30px; margin: 0; text-align: center; }
@@ -80,6 +81,15 @@
                   padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; }
         .method.active { color: white; border-color: #2481cc; background: #1f3a54; }
         .method[hidden] { display: none; }
+
+        .qr-card { background: #fff; color: #111; border-radius: 16px; padding: 18px; text-align: center; }
+        .qr-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; }
+        #qrCanvas { width: 240px; height: 240px; max-width: 100%; display: block; margin: 0 auto; }
+        .qr-hint { font-size: 12px; color: #555; margin: 10px 0; }
+        .primary-btn { background: #2481cc; color: white; border: none; padding: 14px; border-radius: 10px;
+                       width: 100%; font-size: 15px; font-weight: bold; cursor: pointer; }
+        .secondary-btn { background: transparent; color: #666; border: none; padding: 12px;
+                         width: 100%; font-size: 14px; cursor: pointer; }
         .tx { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2c2c2e; font-size: 13px; }
         .tx-desc { color: #ddd; }
         .tx-date { color: #777; font-size: 11px; }
@@ -158,14 +168,25 @@
 
         <div class="section-title">Пополнить</div>
         <div class="pay-methods" id="payMethods">
-            <button class="method active" data-method="card">Картой</button>
-            <button class="method" data-method="stars" id="starsMethod" hidden>★ Звёздами</button>
+            <button class="method active" data-method="sbp">СБП</button>
+            <button class="method" data-method="card">Картой</button>
+            <button class="method" data-method="stars" id="starsMethod" hidden>★</button>
         </div>
         <div class="packages" id="packages"></div>
-        <div class="vpn-note" id="cardNote" style="margin-top: 14px;">
+        <div class="vpn-note" id="cardNote" style="margin-top: 14px; display: none;">
             <b>Оплата картой: выключите VPN на минуту.</b><br>
             Форму ввода карты делает ЮKassa, и она не открывается с иностранных адресов.
-            После оплаты VPN можно включить обратно — токены зачислятся сами.
+            После оплаты VPN можно включить обратно — токены зачислятся сами. СБП работает без VPN.
+        </div>
+
+        <div id="sbpSection" style="display: none; margin-top: 16px;">
+            <div class="qr-card">
+                <div class="qr-title">Отсканируйте QR в приложении банка</div>
+                <canvas id="qrCanvas" width="240" height="240"></canvas>
+                <div class="qr-hint">Или нажмите кнопку — откроется приложение банка.</div>
+                <button class="primary-btn" id="openBankBtn">Открыть приложение банка</button>
+                <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
+            </div>
         </div>
 
         <div class="section-title">История</div>
@@ -248,9 +269,11 @@
             balance: 0,
             cost: 50,
             packages: [],
-            method: 'card',
+            method: 'sbp',
             starsEnabled: false,
-            fiatEnabled: true
+            fiatEnabled: true,
+            sbpPayload: null,
+            sbpTimer: null
         };
 
         /* ---------------- Telegram ---------------- */
@@ -568,8 +591,72 @@
                 buttons[i].classList.toggle('active', buttons[i].getAttribute('data-method') === method);
             }
 
-            document.getElementById('cardNote').style.display = (method === 'stars') ? 'none' : 'block';
+            document.getElementById('cardNote').style.display = (method === 'card') ? 'block' : 'none';
+            if (method !== 'sbp') hideSbp();
             renderPackages();
+        }
+
+        /* ---------------- СБП по QR ---------------- */
+
+        function showSbp(payload) {
+            state.sbpPayload = payload;
+            document.getElementById('waitingSection').style.display = 'none';
+            document.getElementById('sbpSection').style.display = 'block';
+            document.getElementById('sbpSection').scrollIntoView({ behavior: 'smooth' });
+            renderQr(payload);
+            startSbpPolling();
+        }
+
+        function hideSbp() {
+            document.getElementById('sbpSection').style.display = 'none';
+            if (state.sbpTimer) {
+                clearInterval(state.sbpTimer);
+                state.sbpTimer = null;
+            }
+        }
+
+        function renderQr(text) {
+            var canvas = document.getElementById('qrCanvas');
+            try {
+                if (window.QRCode && window.QRCode.toCanvas) {
+                    window.QRCode.toCanvas(canvas, text, { width: 240, margin: 1 }, function (err) {
+                        if (err) canvas.style.display = 'none';
+                    });
+                    return;
+                }
+            } catch (e) {}
+            // Библиотека не загрузилась — останется кнопка «Открыть приложение банка».
+            canvas.style.display = 'none';
+        }
+
+        function startSbpPolling() {
+            if (state.sbpTimer) clearInterval(state.sbpTimer);
+            var startBalance = state.balance;
+            var deadline = Date.now() + 5 * 60 * 1000;
+
+            state.sbpTimer = setInterval(function () {
+                if (Date.now() > deadline) {
+                    clearInterval(state.sbpTimer);
+                    state.sbpTimer = null;
+                    return;
+                }
+                var userId = getTgUserId();
+                if (!userId) return;
+                fetch(API_BASE + "/wallet?user_id=" + encodeURIComponent(userId))
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (!data || data.ok === false) return;
+                        setBalance(data.balance);
+                        renderHistory(data.history || []);
+                        if (data.balance > startBalance) {
+                            clearInterval(state.sbpTimer);
+                            state.sbpTimer = null;
+                            hideSbp();
+                            toast('Токены зачислены на баланс');
+                        }
+                    })
+                    .catch(function () {});
+            }, 4000);
         }
 
         function buyPackage(packageId) {
@@ -603,6 +690,11 @@
                         // Счёт НЕ открываем сразу: сначала человек должен выключить VPN,
                         // иначе ЮKassa покажет белый экран на вводе карты.
                         showPayInstruction(packageId);
+                        return;
+                    }
+
+                    if (res.data.sbp_payload) {
+                        showSbp(res.data.sbp_payload);
                         return;
                     }
                     if (res.data.payment_url) {
@@ -639,11 +731,25 @@
             document.getElementById('catalogView').style.display = 'block';
             document.getElementById('waitingSection').style.display = 'none';
             document.getElementById('gotoPayBtn').style.display = 'block';
+            hideSbp();
         }
 
         document.getElementById('walletBtn').addEventListener('click', showWallet);
         document.getElementById('topupBtn').addEventListener('click', showWallet);
         document.getElementById('backBtn').addEventListener('click', hideWallet);
+
+        document.getElementById('openBankBtn').addEventListener('click', function () {
+            if (!state.sbpPayload) return;
+            if (tg && tg.openLink) {
+                try { tg.openLink(state.sbpPayload); return; } catch (e) {}
+            }
+            window.location.href = state.sbpPayload;
+        });
+
+        document.getElementById('checkPaidBtn').addEventListener('click', function () {
+            refreshWallet();
+            toast('Проверяю оплату...');
+        });
 
         (function bindMethods() {
             var buttons = document.querySelectorAll('.method');
