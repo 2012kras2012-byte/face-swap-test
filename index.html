@@ -21,6 +21,10 @@
         .coin { font-size: 14px; }
 
         h2 { margin-bottom: 5px; font-size: 20px;}
+        .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; -webkit-overflow-scrolling: touch; }
+        .cat-tab { background: #2c2c2e; color: #aaa; border: 1px solid #3a3a3c; border-radius: 16px;
+                   padding: 7px 14px; font-size: 13px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+        .cat-tab.active { background: #2481cc; color: white; border-color: #2481cc; }
         .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .template-card { background-color: #2c2c2e; border-radius: 12px; overflow: hidden; cursor: pointer; border: 2px solid transparent; }
         .template-card.selected { border: 2px solid #2481cc; }
@@ -88,6 +92,21 @@
         .promo-status { font-size: 12px; min-height: 16px; margin-bottom: 10px; color: #28a745; }
         .promo-status.error { color: #ff8a80; }
         .pkg-old { font-size: 11px; color: #777; text-decoration: line-through; margin-left: 6px; }
+
+        .ref-card { background: #2c2c2e; border-radius: 14px; padding: 16px; text-align: left; }
+        .ref-title { font-size: 15px; font-weight: bold; }
+        .ref-sub { font-size: 12px; color: #aaa; margin-top: 6px; line-height: 1.45; }
+        .ref-link { font-size: 11px; color: #6ab0f3; margin-top: 10px; word-break: break-all;
+                    background: #1c1c1e; border-radius: 8px; padding: 8px; -webkit-user-select: text; user-select: text; }
+        .ref-stats { font-size: 12px; color: #888; margin-top: 10px; }
+
+        .job-card { margin-top: 20px; background: #2c2c2e; border-radius: 14px; padding: 26px 18px; text-align: center; }
+        .job-spinner { font-size: 36px; line-height: 1.1; }
+        .job-title { font-size: 18px; font-weight: bold; margin-top: 10px; }
+        .job-sub { font-size: 13px; color: #aaa; margin-top: 8px; line-height: 1.5; }
+        .support-btn { margin-top: 18px; background: #3a3a3c; color: #ddd; border: none; border-radius: 10px;
+                       padding: 12px; width: 100%; font-size: 14px; cursor: pointer; }
+        .support-btn:disabled { opacity: .6; }
         .method { flex: 1; background: #2c2c2e; color: #aaa; border: 2px solid #3a3a3c; border-radius: 12px;
                   padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; }
         .method.active { color: white; border-color: #2481cc; background: #1f3a54; }
@@ -142,6 +161,7 @@
 
     <div id="catalogView">
         <h2>Выберите стиль</h2>
+        <div class="cat-tabs" id="catTabs"></div>
         <div class="gallery" id="gallery"></div>
 
         <div class="action-section" id="actionSection" style="display:none;">
@@ -211,10 +231,22 @@
         <div class="section-title">История</div>
         <div id="history"><div class="empty">Пока пусто</div></div>
 
+        <div class="section-title">Пригласить друга</div>
+        <div class="ref-card">
+            <div class="ref-title">Получите <b id="refBonus">1</b> генерацию за друга</div>
+            <div class="ref-sub">
+                Друг получит промокод <b id="refPromo">FIRST15</b> на скидку.
+                Бонус придёт вам после его первой оплаты — не раньше.
+            </div>
+            <div class="ref-link" id="refLink">—</div>
+            <button class="primary-btn" id="refShareBtn" style="margin-top:10px;">Поделиться ссылкой</button>
+            <div class="ref-stats" id="refStats"></div>
+        </div>
+
         <button class="back-btn" id="backBtn">← Вернуться к шаблонам</button>
     </div>
 
-    <div id="waitingSection" style="display:none;">
+        <div id="waitingSection" style="display:none;">
         <h3 style="color: #f1c40f; margin-top: 0;">⏳ Остался один шаг</h3>
         <div class="vpn-note" id="vpnNote">
             <b>Перед оплатой выключите VPN.</b><br>
@@ -224,7 +256,14 @@
             Оплату не открыли автоматически? Нажмите кнопку ниже.
         </p>
         <button id="gotoPayBtn">Оплатить</button>
-    </div>
+        </div>
+
+        <div id="jobSection" class="job-card" style="display:none;">
+            <div class="job-spinner" id="jobSpinner">⏳</div>
+            <div class="job-title" id="jobTitle">Готовлю фото…</div>
+            <div class="job-sub" id="jobSub">Обычно это занимает 20–40 секунд. Можно свернуть приложение.</div>
+            <button class="support-btn" id="supportBtn">Проблема с заказом</button>
+        </div>
 
     <div id="loader"></div>
 
@@ -248,38 +287,6 @@
 
         var API_BASE = "https://face-iv2026.waw0.amvera.tech/api";
 
-        var TEMPLATES = [
-            [1, "IMG_20261115_121758_535.jpg", "Зимняя сказка"],
-            [2, "Photo1.JPG", "Новогодний шар"],
-            [3, "Photo9.JPG", "Новогодняя ночь"],
-            [4, "Photo8.JPG", "Уютный вечер"],
-            [5, "Photo7.JPG", "Красный телефон"],
-            [6, "Photo4.JPG", "Красная машина"],
-            [7, "Photo5.JPG", "2027"],
-            [8, "Photo6.JPG", "С новым годом!"],
-            [9, "Photo3.JPG", "Красное чёрное"],
-            [10, "Photo2.JPG", "Розовый праздник"],
-            [11, "Photo10.JPG", "Новогодние серьги"],
-            [12, "Photo11.JPG", "Красный кокошник"],
-            [13, "Photo12.JPG", "Бант пояс"],
-            [14, "Photo13.JPG", "В Новогоднем шаре"],
-            [15, "Photo14.JPG", "Шикарный бант"],
-            [16, "Photo15.JPG", "В шаре"],
-            [17, "Photo16.JPG", "Варежки"],
-            [18, "Photo17.JPG", "Платье серебро"],
-            [19, "Photo18.JPG", "Студия свитер"],
-            [20, "Photo19.JPG", "Кокошник"],
-            [21, "Photo20.JPG", "Вкусный леденец"],
-            [22, "Photo21.JPG", "Леденец"],
-            [23, "Photo22.JPG", "В шаре"],
-            [24, "Photo23.JPG", "Красный бант"],
-            [25, "Photo24.JPG", "Новогодний блеск"],
-            [26, "Photo25.JPG", "Яблоки на снегу"]
-        ];
-
-        var GALLERY_BASE = "https://raw.githubusercontent.com/2012kras2012-byte/face-swap-test/main/";
-        var GALLERY_FALLBACK = "https://2012kras2012-byte.github.io/face-swap-test/";
-
         var state = {
             selectedTemplateId: null,
             compressedBase64: null,
@@ -294,7 +301,12 @@
             sbpPayload: null,
             sbpTimer: null,
             promo: null,
-            promoDiscount: 0
+            promoDiscount: 0,
+            templates: [],
+            categories: [],
+            category: 'all',
+            jobId: null,
+            jobTimer: null
         };
 
         /* ---------------- Telegram ---------------- */
@@ -378,20 +390,56 @@
 
         /* ---------------- Галерея ---------------- */
 
-        function buildGallery() {
-            var html = '';
-            for (var i = 0; i < TEMPLATES.length; i++) {
-                var t = TEMPLATES[i];
-                html += '<div class="template-card" data-id="' + t[0] + '">' +
-                        '<img loading="lazy" src="' + GALLERY_BASE + t[1] + '" ' +
-                        'onerror="this.onerror=null;this.src=\'' + GALLERY_FALLBACK + t[1] + '\'" alt="' + t[2] + '">' +
-                        '<div class="template-info"><div class="template-title">' + t[2] + '</div></div></div>';
+        function loadTemplates() {
+            document.getElementById('gallery').innerHTML =
+                '<div class="empty">Загружаю шаблоны…</div>';
+
+            fetch(API_BASE + "/templates")
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.ok) throw new Error('bad response');
+                    state.templates = res.templates || [];
+                    state.categories = res.categories || [];
+                    renderGallery();
+                })
+                .catch(function () {
+                    document.getElementById('gallery').innerHTML =
+                        '<div class="empty">Не удалось загрузить шаблоны. Закройте и откройте приложение заново.</div>';
+                });
+        }
+
+        function renderGallery() {
+            var tabs = document.getElementById('catTabs');
+            var tabsHtml = '';
+            for (var i = 0; i < state.categories.length; i++) {
+                var c = state.categories[i];
+                tabsHtml += '<button class="cat-tab' + (state.category === c.id ? ' active' : '') +
+                            '" data-cat="' + c.id + '">' + c.title + '</button>';
             }
+            tabs.innerHTML = tabsHtml;
+
+            var tabButtons = tabs.querySelectorAll('.cat-tab');
+            for (var j = 0; j < tabButtons.length; j++) {
+                tabButtons[j].addEventListener('click', function () {
+                    state.category = this.getAttribute('data-cat');
+                    renderGallery();
+                });
+            }
+
+            var html = '';
+            for (var k = 0; k < state.templates.length; k++) {
+                var t = state.templates[k];
+                if (state.category !== 'all' && t.category !== state.category) continue;
+                html += '<div class="template-card" data-id="' + t.id + '">' +
+                        '<img loading="lazy" src="' + API_BASE + t.url + '" alt="' + t.title + '">' +
+                        '<div class="template-info"><div class="template-title">' + t.title + '</div></div></div>';
+            }
+            if (!html) html = '<div class="empty">В этой категории пока нет шаблонов</div>';
             document.getElementById('gallery').innerHTML = html;
 
             var cards = document.querySelectorAll('.template-card');
-            for (var j = 0; j < cards.length; j++) {
-                cards[j].addEventListener('click', function () {
+            for (var m = 0; m < cards.length; m++) {
+                cards[m].addEventListener('click', function () {
                     selectTemplate(parseInt(this.getAttribute('data-id'), 10), this);
                 });
             }
@@ -618,8 +666,67 @@
             }
         }
 
-        function setPromoStatus(text, isError) {
-            var el = document.getElementById('promoStatus');
+        /* ---------------- Рефералка ---------------- */
+
+        function loadReferral() {
+            var userId = getTgUserId();
+            if (!userId) return;
+
+            fetch(API_BASE + "/referral?user_id=" + encodeURIComponent(userId))
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.ok) return;
+                    state.refLink = res.link;
+                    document.getElementById('refLink').innerText = res.link;
+                    document.getElementById('refBonus').innerText = res.bonus_generations;
+                    document.getElementById('refPromo').innerText = res.friend_promo;
+                    document.getElementById('refStats').innerText =
+                        'Приглашено: ' + res.invited + ' · оплатили: ' + res.rewarded;
+                })
+                .catch(function () {});
+        }
+
+        function shareReferral() {
+            var link = state.refLink;
+            if (!link) {
+                toast('Ссылка ещё не загрузилась', true);
+                return;
+            }
+            var text = 'Попробуй нейрофотосессию — фото с твоим лицом за минуту';
+            var shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) +
+                           '&text=' + encodeURIComponent(text);
+            if (tg && tg.openTelegramLink) {
+                try { tg.openTelegramLink(shareUrl); return; } catch (e) {}
+            }
+            window.open(shareUrl, '_blank');
+        }
+
+        function attachReferralFromStart() {
+            var userId = getTgUserId();
+            if (!userId || !tg) return;
+
+            var startParam = '';
+            try { startParam = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) {}
+            if (!startParam || startParam.toLowerCase().indexOf('ref_') !== 0) return;
+
+            fetch(API_BASE + "/referral/attach", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, start_param: startParam })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.ok) return;
+                    if (res.friend_promo) {
+                        document.getElementById('promoInput').value = res.friend_promo;
+                        applyPromo();
+                        toast('Промокод друга применён');
+                    }
+                })
+                .catch(function () {});
+        }
+
+        function setPromoStatus(text, isError) {            var el = document.getElementById('promoStatus');
             el.innerText = text || '';
             el.className = isError ? 'promo-status error' : 'promo-status';
         }
@@ -853,6 +960,7 @@
         document.getElementById('promoInput').addEventListener('keydown', function (e) {
             if (e.key === 'Enter') applyPromo();
         });
+        document.getElementById('refShareBtn').addEventListener('click', shareReferral);
 
         (function bindMethods() {
             var buttons = document.querySelectorAll('.method');
@@ -928,13 +1036,9 @@
                     }
 
                     if (res.data && res.data.balance !== undefined) setBalance(res.data.balance);
-                    toast('Готовлю фото — пришлю в чат через 30 секунд');
-                    document.getElementById('waitingSection').style.display = 'block';
-                    document.getElementById('vpnNote').style.display = 'none';
-                    document.getElementById('gotoPayBtn').style.display = 'none';
-                    document.getElementById('waitingHint').innerText =
-                        'Фото придёт в чат с ботом примерно через 30 секунд. Можно свернуть приложение.';
-                    document.getElementById('waitingSection').scrollIntoView({ behavior: 'smooth' });
+                    state.jobId = (res.data && res.data.job_id) || null;
+                    toast('Готовлю фото…');
+                    showJobProgress();
                 })
                 .catch(function () {
                     document.getElementById('payBtn').disabled = false;
@@ -983,8 +1087,104 @@
                 .catch(function () {});
         }
 
-        buildGallery();
-        loadConfig().then(refreshWallet);
+        /* ---------------- Статус заказа и поддержка ---------------- */
+
+        function showJobProgress() {
+            document.getElementById('waitingSection').style.display = 'none';
+            hideSbp();
+            var section = document.getElementById('jobSection');
+            section.style.display = 'block';
+            document.getElementById('jobSpinner').innerText = '⏳';
+            document.getElementById('jobTitle').innerText = 'Готовлю фото…';
+            document.getElementById('jobSub').innerText =
+                'Обычно это занимает 20–40 секунд. Можно свернуть приложение — фото придёт в чат.';
+            document.getElementById('supportBtn').style.display = 'block';
+            section.scrollIntoView({ behavior: 'smooth' });
+            pollJob();
+        }
+
+        function pollJob() {
+            if (state.jobTimer) clearInterval(state.jobTimer);
+            if (!state.jobId) return;
+
+            var attempts = 0;
+            state.jobTimer = setInterval(function () {
+                attempts++;
+                if (attempts > 60) {
+                    clearInterval(state.jobTimer);
+                    state.jobTimer = null;
+                    jobFailed('Долго не отвечает. Напишите в поддержку — разберёмся.');
+                    return;
+                }
+
+                fetch(API_BASE + "/order_status?job_id=" + encodeURIComponent(state.jobId))
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (!res || !res.ok) return;
+                        if (res.status === 'done') {
+                            clearInterval(state.jobTimer);
+                            state.jobTimer = null;
+                            jobDone();
+                        } else if (res.status === 'failed') {
+                            clearInterval(state.jobTimer);
+                            state.jobTimer = null;
+                            jobFailed('Не получилось создать фото. Токены вернулись на баланс.');
+                            refreshWallet();
+                        }
+                    })
+                    .catch(function () {});
+            }, 3000);
+        }
+
+        function jobDone() {
+            document.getElementById('jobSpinner').innerText = '✅';
+            document.getElementById('jobTitle').innerText = 'Фото готово!';
+            document.getElementById('jobSub').innerText =
+                'Отправил его в чат с ботом. Если не видно — вернитесь в чат.';
+            document.getElementById('supportBtn').style.display = 'none';
+            refreshWallet();
+        }
+
+        function jobFailed(message) {
+            document.getElementById('jobSpinner').innerText = '⚠️';
+            document.getElementById('jobTitle').innerText = 'Что-то пошло не так';
+            document.getElementById('jobSub').innerText = message;
+            document.getElementById('supportBtn').style.display = 'block';
+        }
+
+        function sendSupport() {
+            var userId = getTgUserId();
+            if (!userId) {
+                showAlertSafe('Откройте приложение кнопкой из чата с ботом.');
+                return;
+            }
+            document.getElementById('supportBtn').disabled = true;
+            fetch(API_BASE + "/support", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    job_id: state.jobId || '',
+                    text: document.getElementById('jobTitle').innerText + '. ' +
+                          document.getElementById('jobSub').innerText
+                })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function () {
+                    toast('Обращение отправлено, ответим в чате');
+                    document.getElementById('supportBtn').disabled = false;
+                })
+                .catch(function () {
+                    toast('Не удалось отправить. Напишите боту /start', true);
+                    document.getElementById('supportBtn').disabled = false;
+                });
+        }
+
+        document.getElementById('supportBtn').addEventListener('click', sendSupport);
+
+        loadTemplates();
+        loadConfig().then(refreshWallet).then(loadReferral);
+        attachReferralFromStart();
     </script>
 </body>
 </html>
