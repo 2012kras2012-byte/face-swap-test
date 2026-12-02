@@ -483,7 +483,9 @@
                 <div class="qr-steps">
                     1. Откройте приложение банка.<br>
                     2. Выберите «Оплатить по QR» или «Сканер».<br>
-                    3. Наведите камеру на код.
+                    3. Наведите камеру на код с другого экрана. Нет второго
+                    телефона? Сохраните код в галерею — в банке есть пункт
+                    «Из галереи».
                 </div>
                 <div class="qr-desktop-hint" id="sbpDesktopHint" style="display:none;">
                     Откройте камеру телефона и отсканируйте код на экране.
@@ -491,6 +493,7 @@
                 </div>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
                 <button class="link-btn" id="openBankBtn">Открыть банк по ссылке</button>
+                <button class="link-btn" id="copyLinkBtn">Скопировать ссылку</button>
                 <div class="qr-note" id="sbpLinkNote">
                     Если браузер пишет «Подключение не защищено» — это нормально
                     для российских банковских сертификатов. Просто отсканируйте QR.
@@ -1254,6 +1257,35 @@
             refreshWallet();
             toast('Проверяю оплату...');
         });
+
+        document.getElementById('copyLinkBtn').addEventListener('click', function () {
+            if (!state.sbpPayload) return;
+            var text = state.sbpPayload;
+
+            function done() { toast('Ссылка скопирована — вставьте её в браузер'); }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+                return;
+            }
+            fallbackCopy(text, done);
+        });
+
+        function fallbackCopy(text, done) {
+            try {
+                var area = document.createElement('textarea');
+                area.value = text;
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                document.execCommand('copy');
+                document.body.removeChild(area);
+                done();
+            } catch (e) {
+                showAlertSafe(text);
+            }
+        }
 
         document.getElementById('promoBtn').addEventListener('click', applyPromo);
         document.getElementById('promoInput').addEventListener('keydown', function (e) {
