@@ -73,6 +73,10 @@
         .template-card:active { transform: scale(.985); }
         .template-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201,168,106,.45), 0 10px 26px rgba(0,0,0,.5); }
         .template-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #101114; }
+        .template-card img.img-broken {
+            background: linear-gradient(135deg, #1B1C21, #101114);
+            color: transparent; font-size: 0;
+        }
         .template-info { padding: 10px 10px 12px; }
         .template-title { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #E8E4DC; }
 
@@ -241,8 +245,13 @@
             width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; letter-spacing: .04em;
         }
         .secondary-btn {
-            background: transparent; color: #6B6355; border: none; padding: 12px;
-            width: 100%; font-size: 13px; cursor: pointer;
+            background: transparent; color: #111; border: 2px solid #111; padding: 14px;
+            width: 100%; font-size: 14px; font-weight: 800; cursor: pointer;
+            border-radius: 12px; margin-top: 10px; letter-spacing: .02em;
+        }
+        .qr-desktop-hint {
+            font-size: 13px; color: #111; background: #E9E2D2; border-radius: 10px;
+            padding: 12px; margin-top: 10px; line-height: 1.45; font-weight: 600;
         }
 
         /* ---------- Рефералка ---------- */
@@ -382,6 +391,10 @@
                 <div class="qr-title">Оплата по СБП</div>
                 <button class="primary-btn" id="openBankBtn">Открыть приложение банка</button>
                 <div class="qr-hint">Нажмите кнопку — откроется ваш банк, останется подтвердить платёж.</div>
+                <div class="qr-desktop-hint" id="sbpDesktopHint" style="display:none;">
+                    Откройте камеру телефона и отсканируйте код на экране.
+                    С компьютера оплата по СБП не пройдёт.
+                </div>
                 <div class="qr-sep">или отсканируйте QR с другого телефона</div>
                 <canvas id="qrCanvas" width="240" height="240"></canvas>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
@@ -445,7 +458,8 @@
             try { tg.expand(); } catch (e) {}
         }
 
-        var API_BASE = "https://face-iv2026.waw0.amvera.tech/api";
+        var API_ORIGIN = "https://face-iv2026.waw0.amvera.tech";
+        var API_BASE = API_ORIGIN + "/api";
 
         var state = {
             selectedTemplateId: null,
@@ -592,7 +606,8 @@
                 if (state.category !== 'all' && t.category !== state.category) continue;
                 html += '<div class="template-card" data-id="' + t.id + '">' +
                         (t.is_new ? '<div class="new-badge">New</div>' : '') +
-                        '<img loading="lazy" src="' + API_BASE + t.url + '" alt="' + t.title + '">' +
+                        '<img loading="lazy" src="' + API_ORIGIN + t.url + '" alt="' + t.title + '" ' +
+                        'onerror="this.classList.add(\'img-broken\')">' +
                         '<div class="template-info"><div class="template-title">' + t.title + '</div></div></div>';
             }
             if (!html) html = '<div class="empty">В этой категории пока нет шаблонов</div>';
@@ -949,9 +964,26 @@
             state.sbpPayload = payload;
             document.getElementById('waitingSection').style.display = 'none';
             document.getElementById('sbpSection').style.display = 'block';
+
+            // На компьютере кнопка «Открыть банк» бесполезна: она откроет браузер,
+            // а не приложение банка. Показываем инструкцию сканировать телефоном.
+            var desktop = isDesktop();
+            document.getElementById('openBankBtn').style.display = desktop ? 'none' : 'block';
+            document.getElementById('sbpDesktopHint').style.display = desktop ? 'block' : 'none';
+
             document.getElementById('sbpSection').scrollIntoView({ behavior: 'smooth' });
             renderQr(payload);
             startSbpPolling();
+        }
+
+        function isDesktop() {
+            var platform = '';
+            try { platform = (tg && tg.platform) || ''; } catch (e) {}
+            if (platform === 'tdesktop' || platform === 'web' || platform === 'weba' || platform === 'macos') {
+                return true;
+            }
+            if (platform === 'ios' || platform === 'android') return false;
+            return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
         }
 
         function hideSbp() {
