@@ -70,6 +70,7 @@
                      padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
         .pkg-name { font-size: 13px; color: #bbb; }
         .pkg-tokens { font-size: 22px; font-weight: bold; margin: 4px 0 2px; }
+        .pkg-unit { font-size: 10px; color: #999; min-height: 12px; }
         .pkg-bonus { font-size: 11px; color: #28a745; min-height: 14px; }
         .pkg-price { margin-top: 8px; background: #2481cc; border-radius: 8px; padding: 8px; font-weight: bold; font-size: 15px; }
         .pkg.popular .pkg-price { background: #28a745; }
@@ -86,6 +87,7 @@
         .qr-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; }
         #qrCanvas { width: 240px; height: 240px; max-width: 100%; display: block; margin: 0 auto; }
         .qr-hint { font-size: 12px; color: #555; margin: 10px 0; }
+        .qr-sep { font-size: 11px; color: #888; margin: 14px 0 8px; }
         .primary-btn { background: #2481cc; color: white; border: none; padding: 14px; border-radius: 10px;
                        width: 100%; font-size: 15px; font-weight: bold; cursor: pointer; }
         .secondary-btn { background: transparent; color: #666; border: none; padding: 12px;
@@ -163,7 +165,7 @@
         <div class="balance-card">
             <div class="balance-label">Баланс</div>
             <div class="balance-value"><span id="walletBalance">0</span> <span style="font-size:18px;">токенов</span></div>
-            <div class="balance-sub">1 токен = 1 ₽ · одна генерация — <span id="walletCost">50</span> токенов</div>
+            <div class="balance-sub">Хватает на <b id="walletGens">0</b> генераций · одна генерация — <span id="walletCost">50</span> токенов</div>
         </div>
 
         <div class="section-title">Пополнить</div>
@@ -181,10 +183,11 @@
 
         <div id="sbpSection" style="display: none; margin-top: 16px;">
             <div class="qr-card">
-                <div class="qr-title">Отсканируйте QR в приложении банка</div>
-                <canvas id="qrCanvas" width="240" height="240"></canvas>
-                <div class="qr-hint">Или нажмите кнопку — откроется приложение банка.</div>
+                <div class="qr-title">Оплата по СБП</div>
                 <button class="primary-btn" id="openBankBtn">Открыть приложение банка</button>
+                <div class="qr-hint">Нажмите кнопку — откроется ваш банк, останется подтвердить платёж.</div>
+                <div class="qr-sep">или отсканируйте QR с другого телефона</div>
+                <canvas id="qrCanvas" width="240" height="240"></canvas>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
             </div>
         </div>
@@ -523,6 +526,8 @@
             state.balance = value;
             document.getElementById('balanceChip').innerText = value;
             document.getElementById('walletBalance').innerText = value;
+            document.getElementById('walletGens').innerText =
+                state.cost > 0 ? Math.floor(value / state.cost) : 0;
         }
 
         function refreshWallet() {
@@ -569,8 +574,9 @@
                 html += '<div class="pkg' + (p.popular ? ' popular' : '') + '" data-id="' + p.id + '">' +
                         (p.popular ? '<div class="pkg-badge">Выгодно</div>' : '') +
                         '<div class="pkg-name">' + p.name + '</div>' +
-                        '<div class="pkg-tokens">' + p.total + '</div>' +
-                        '<div class="pkg-bonus">' + (p.bonus ? '+' + p.bonus + ' бонус' : '') + '</div>' +
+                        '<div class="pkg-tokens">' + p.generations + '</div>' +
+                        '<div class="pkg-unit">генераций · ' + p.per_generation_rub + ' ₽ за штуку</div>' +
+                        '<div class="pkg-bonus">' + (p.bonus ? '+' + p.bonus + ' бонусных токенов' : '') + '</div>' +
                         '<div class="pkg-price">' + priceLabel + '</div></div>';
             }
             box.innerHTML = html;
@@ -680,6 +686,14 @@
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
                 .then(function (res) {
                     setLoader(null);
+
+                    // СБП не подключён у магазина — не тупик, предлагаем карту.
+                    if (res.data && res.data.sbp_unavailable) {
+                        setMethod('card');
+                        toast('СБП пока недоступен — переключил на оплату картой', true);
+                        return;
+                    }
+
                     if (!res.ok || !res.data) {
                         toast((res.data && res.data.error) || 'Не удалось выставить счёт', true);
                         return;
@@ -851,7 +865,9 @@
                     if (cfg.packages) {
                         state.packages = cfg.packages;
                     }
-                    if (cfg.stars_enabled) {
+                    if (cfg.stars_enabled === false) {
+                        document.getElementById('starsMethod').hidden = true;
+                    } else {
                         state.starsEnabled = true;
                         document.getElementById('starsMethod').hidden = false;
                     }
@@ -859,8 +875,14 @@
                         state.fiatEnabled = false;
                         var cardBtn = document.querySelector('.method[data-method="card"]');
                         if (cardBtn) cardBtn.hidden = true;
+                        var sbpBtnOff = document.querySelector('.method[data-method="sbp"]');
+                        if (sbpBtnOff) sbpBtnOff.hidden = true;
                         document.getElementById('cardNote').style.display = 'none';
                         setMethod('stars');
+                    } else if (cfg.sbp_enabled === false) {
+                        var sbpBtn = document.querySelector('.method[data-method="sbp"]');
+                        if (sbpBtn) sbpBtn.hidden = true;
+                        setMethod('card');
                     }
                     if (cfg.costs && cfg.costs.simple) {
                         state.cost = cfg.costs.simple.cost;
