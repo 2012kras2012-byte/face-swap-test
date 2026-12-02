@@ -296,6 +296,15 @@
             background: #111; color: #F7F5F0; border: none; padding: 15px; border-radius: 12px;
             width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; letter-spacing: .04em;
         }
+        .gold-btn {
+            background: linear-gradient(135deg, #FFD700, #C9A227);
+            color: #1A1408; border: none; padding: 16px; width: 100%;
+            font-size: 15px; font-weight: 800; letter-spacing: .04em;
+            border-radius: 12px; cursor: pointer;
+            box-shadow: 0 6px 18px rgba(255, 215, 0, .22);
+        }
+        .gold-btn:active { transform: scale(.99); }
+
         .pay-btn {
             background: #111; color: #F7F5F0; border: none; padding: 16px;
             width: 100%; font-size: 15px; font-weight: 800; cursor: pointer;
@@ -492,11 +501,10 @@
                 </div>
 
                 <div class="qr-info">
-                    Оплатите по QR-коду или отключите VPN.
-                    После оплаты нажмите «Я оплатил» для проверки.
+                    Оплатите по QR-коду или отключите VPN, чтобы оплатить по СПБ.
                 </div>
 
-                <button class="pay-btn" id="openBankBtn">Перейти в приложение банка</button>
+                <button class="gold-btn" id="openBankBtn">Оплатить по СПБ</button>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
             </div>
         </div>
