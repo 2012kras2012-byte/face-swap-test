@@ -275,8 +275,12 @@
         #sbpSection { display: none; margin-top: 16px; }
         .qr-card { background: #F7F5F0; color: #111; border-radius: 22px; padding: 20px; text-align: center; }
         .qr-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #6B6355; margin-bottom: 14px; }
-        #qrImg { width: 250px; height: 250px; max-width: 100%; display: block; margin: 0 auto 4px; border-radius: 10px; background: #fff; }
+        #qrImg { width: 200px; height: 200px; max-width: 100%; display: block; margin: 0 auto 14px; border-radius: 10px; background: #fff; }
         .qr-fallback { font-size: 12px; color: #A33; margin: 8px 0; line-height: 1.45; }
+        .qr-info {
+            font-size: 13.5px; color: #2B2822; line-height: 1.55; text-align: center;
+            background: #EFEADF; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+        }
         .qr-steps {
             font-size: 13px; color: #2B2822; margin: 14px 0 4px; line-height: 1.6;
             text-align: left; background: #EFEADF; border-radius: 12px; padding: 12px 14px;
@@ -482,29 +486,18 @@
             <div class="qr-card">
                 <div class="qr-title">Оплата по СБП</div>
 
-                <button class="pay-btn" id="openBankBtn">Оплатить в приложении банка</button>
-                <div class="qr-hint">Откроется страница с выбором банка — дальше подтвердите платёж.</div>
-
-                <div class="qr-sep">или отсканируйте код</div>
-
                 <img id="qrImg" alt="QR для оплаты" />
                 <div class="qr-fallback" id="qrFallback" style="display:none;">
-                    QR не загрузился. Нажмите кнопку выше или скопируйте ссылку.
-                </div>
-                <div class="qr-steps">
-                    1. Откройте приложение банка.<br>
-                    2. Выберите «Оплатить по QR» или «Сканер».<br>
-                    3. Наведите камеру. Нет второго телефона — сохраните код
-                    в галерею, в банке есть пункт «Из галереи».
+                    QR не загрузился. Нажмите «Перейти в приложение банка».
                 </div>
 
+                <div class="qr-info">
+                    Оплатите по QR-коду или отключите VPN.
+                    После оплаты нажмите «Я оплатил» для проверки.
+                </div>
+
+                <button class="pay-btn" id="openBankBtn">Перейти в приложение банка</button>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
-                <button class="link-btn" id="copyLinkBtn">Скопировать ссылку</button>
-
-                <div class="qr-note">
-                    Если страница не открылась или включён VPN — отсканируйте QR,
-                    он работает без интернета и без VPN.
-                </div>
             </div>
         </div>
 
@@ -1290,35 +1283,6 @@
             refreshWallet();
             toast('Проверяю оплату...');
         });
-
-        document.getElementById('copyLinkBtn').addEventListener('click', function () {
-            if (!state.sbpPayload) return;
-            var text = state.sbpPayload;
-
-            function done() { toast('Ссылка скопирована — вставьте её в браузер'); }
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
-                return;
-            }
-            fallbackCopy(text, done);
-        });
-
-        function fallbackCopy(text, done) {
-            try {
-                var area = document.createElement('textarea');
-                area.value = text;
-                area.style.position = 'fixed';
-                area.style.opacity = '0';
-                document.body.appendChild(area);
-                area.select();
-                document.execCommand('copy');
-                document.body.removeChild(area);
-                done();
-            } catch (e) {
-                showAlertSafe(text);
-            }
-        }
 
         document.getElementById('promoBtn').addEventListener('click', applyPromo);
         document.getElementById('promoInput').addEventListener('keydown', function (e) {
