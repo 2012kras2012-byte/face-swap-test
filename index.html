@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIRANA — нейро фотостудия</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
         :root {
             --bg: #0B0B0D;
@@ -276,7 +275,8 @@
         #sbpSection { display: none; margin-top: 16px; }
         .qr-card { background: #F7F5F0; color: #111; border-radius: 22px; padding: 20px; text-align: center; }
         .qr-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #6B6355; margin-bottom: 14px; }
-        #qrCanvas { width: 250px; height: 250px; max-width: 100%; display: block; margin: 0 auto 4px; }
+        #qrImg { width: 250px; height: 250px; max-width: 100%; display: block; margin: 0 auto 4px; border-radius: 10px; background: #fff; }
+        .qr-fallback { font-size: 12px; color: #A33; margin: 8px 0; line-height: 1.45; }
         .qr-steps {
             font-size: 13px; color: #2B2822; margin: 14px 0 4px; line-height: 1.6;
             text-align: left; background: #EFEADF; border-radius: 12px; padding: 12px 14px;
@@ -476,7 +476,10 @@
         <div id="sbpSection" style="display: none; margin-top: 16px;">
             <div class="qr-card">
                 <div class="qr-title">Оплата по СБП</div>
-                <canvas id="qrCanvas" width="250" height="250"></canvas>
+                <img id="qrImg" alt="QR для оплаты" />
+                <div class="qr-fallback" id="qrFallback" style="display:none;">
+                    QR не загрузился. Нажмите «Открыть банк по ссылке» ниже.
+                </div>
                 <div class="qr-steps">
                     1. Откройте приложение банка.<br>
                     2. Выберите «Оплатить по QR» или «Сканер».<br>
@@ -1093,18 +1096,22 @@
             }
         }
 
-        function renderQr(text) {
-            var canvas = document.getElementById('qrCanvas');
-            try {
-                if (window.QRCode && window.QRCode.toCanvas) {
-                    window.QRCode.toCanvas(canvas, text, { width: 240, margin: 1 }, function (err) {
-                        if (err) canvas.style.display = 'none';
-                    });
-                    return;
-                }
-            } catch (e) {}
-            // Библиотека не загрузилась — останется кнопка «Открыть приложение банка».
-            canvas.style.display = 'none';
+        function renderQr(payload) {
+            var img = document.getElementById('qrImg');
+            var fallback = document.getElementById('qrFallback');
+            fallback.style.display = 'none';
+            img.style.display = 'block';
+
+            img.onerror = function () {
+                img.style.display = 'none';
+                fallback.style.display = 'block';
+            };
+            img.onload = function () {
+                img.style.display = 'block';
+                fallback.style.display = 'none';
+            };
+            // QR рисует наш сервер — внешние библиотеки не нужны.
+            img.src = API_BASE + "/qr?data=" + encodeURIComponent(payload);
         }
 
         function startSbpPolling() {
