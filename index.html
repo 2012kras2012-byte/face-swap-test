@@ -78,13 +78,22 @@
         .section-title { font-size: 15px; font-weight: bold; margin: 22px 0 10px; }
 
         .pay-methods { display: flex; gap: 8px; margin-bottom: 12px; }
+
+        .promo-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .promo-input { flex: 1; background: #1c1c1e; color: white; border: 1px solid #3a3a3c; border-radius: 10px;
+                       padding: 12px; font-size: 14px; text-transform: uppercase; }
+        .promo-input::placeholder { text-transform: none; color: #777; }
+        .promo-btn { background: #3a3a3c; color: white; border: none; border-radius: 10px; padding: 12px 16px;
+                     font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .promo-status { font-size: 12px; min-height: 16px; margin-bottom: 10px; color: #28a745; }
+        .promo-status.error { color: #ff8a80; }
+        .pkg-old { font-size: 11px; color: #777; text-decoration: line-through; margin-left: 6px; }
         .method { flex: 1; background: #2c2c2e; color: #aaa; border: 2px solid #3a3a3c; border-radius: 12px;
                   padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; }
         .method.active { color: white; border-color: #2481cc; background: #1f3a54; }
         .method[hidden] { display: none; }
 
-        .qr-card { background: #fff; color: #111; border-radius: 16px; padding: 18px; text-align: center; }
-        .qr-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; }
+        .qr-card { background: #fff; color: #111; border-radius: 16px; padding: 18px; text-align: center; }        .qr-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; }
         #qrCanvas { width: 240px; height: 240px; max-width: 100%; display: block; margin: 0 auto; }
         .qr-hint { font-size: 12px; color: #555; margin: 10px 0; }
         .qr-sep { font-size: 11px; color: #888; margin: 14px 0 8px; }
@@ -174,6 +183,13 @@
             <button class="method" data-method="card">Картой</button>
             <button class="method" data-method="stars" id="starsMethod" hidden>★</button>
         </div>
+
+        <div class="promo-row">
+            <input id="promoInput" class="promo-input" placeholder="Промокод" autocomplete="off" autocapitalize="characters">
+            <button id="promoBtn" class="promo-btn">Применить</button>
+        </div>
+        <div id="promoStatus" class="promo-status"></div>
+
         <div class="packages" id="packages"></div>
         <div class="vpn-note" id="cardNote" style="margin-top: 14px; display: none;">
             <b>Оплата картой: выключите VPN на минуту.</b><br>
@@ -276,7 +292,9 @@
             starsEnabled: false,
             fiatEnabled: true,
             sbpPayload: null,
-            sbpTimer: null
+            sbpTimer: null,
+            promo: null,
+            promoDiscount: 0
         };
 
         /* ---------------- Telegram ---------------- */
@@ -566,18 +584,29 @@
         function renderPackages() {
             var box = document.getElementById('packages');
             var html = '';
+            var disc = state.promoDiscount || 0;
+
             for (var i = 0; i < state.packages.length; i++) {
                 var p = state.packages[i];
-                var priceLabel = (state.method === 'stars' && p.stars)
-                    ? ('★ ' + p.stars)
-                    : (p.price_rub + ' ₽');
+                var rub = p.price_kopecks * (100 - disc) / 100 / 100;
+                var stars = Math.round(p.stars * (100 - disc) / 100);
+
+                var priceLabel, oldLabel = '';
+                if (state.method === 'stars' && p.stars) {
+                    priceLabel = '★ ' + stars;
+                    if (disc) oldLabel = '<span class="pkg-old">★ ' + p.stars + '</span>';
+                } else {
+                    priceLabel = (disc ? (Math.round(rub * 100) / 100) : p.price_rub) + ' ₽';
+                    if (disc) oldLabel = '<span class="pkg-old">' + p.price_rub + ' ₽</span>';
+                }
+
                 html += '<div class="pkg' + (p.popular ? ' popular' : '') + '" data-id="' + p.id + '">' +
                         (p.popular ? '<div class="pkg-badge">Выгодно</div>' : '') +
                         '<div class="pkg-name">' + p.name + '</div>' +
                         '<div class="pkg-tokens">' + p.generations + '</div>' +
                         '<div class="pkg-unit">генераций · ' + p.per_generation_rub + ' ₽ за штуку</div>' +
                         '<div class="pkg-bonus">' + (p.bonus ? '+' + p.bonus + ' бонусных токенов' : '') + '</div>' +
-                        '<div class="pkg-price">' + priceLabel + '</div></div>';
+                        '<div class="pkg-price">' + priceLabel + oldLabel + '</div></div>';
             }
             box.innerHTML = html;
 
@@ -587,6 +616,50 @@
                     buyPackage(this.getAttribute('data-id'));
                 });
             }
+        }
+
+        function setPromoStatus(text, isError) {
+            var el = document.getElementById('promoStatus');
+            el.innerText = text || '';
+            el.className = isError ? 'promo-status error' : 'promo-status';
+        }
+
+        function applyPromo() {
+            var code = document.getElementById('promoInput').value.trim();
+            if (!code) {
+                setPromoStatus('Введите промокод', true);
+                return;
+            }
+
+            var userId = getTgUserId();
+            if (!userId) {
+                setPromoStatus('Откройте приложение кнопкой из чата с ботом', true);
+                return;
+            }
+
+            setPromoStatus('Проверяю...', false);
+            fetch(API_BASE + "/promo", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code, user_id: userId, init_data: getInitData() })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.ok) {
+                        state.promo = null;
+                        state.promoDiscount = 0;
+                        setPromoStatus((res && res.error) || 'Не удалось применить промокод', true);
+                        renderPackages();
+                        return;
+                    }
+                    state.promo = code.toUpperCase();
+                    state.promoDiscount = res.discount;
+                    setPromoStatus('Промокод применён: −' + res.discount + '%', false);
+                    renderPackages();
+                })
+                .catch(function () {
+                    setPromoStatus('Ошибка связи. Попробуйте ещё раз.', true);
+                });
         }
 
         function setMethod(method) {
@@ -680,7 +753,8 @@
                     user_id: userId,
                     init_data: getInitData(),
                     package_id: packageId,
-                    method: state.method
+                    method: state.method,
+                    promo: state.promo
                 })
             })
                 .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
@@ -691,6 +765,16 @@
                     if (res.data && res.data.sbp_unavailable) {
                         setMethod('card');
                         toast('СБП пока недоступен — переключил на оплату картой', true);
+                        return;
+                    }
+
+                    // Промокод не подошёл — снимаем и показываем причину.
+                    if (res.data && res.data.promo_rejected) {
+                        state.promo = null;
+                        state.promoDiscount = 0;
+                        setPromoStatus(res.data.error || 'Промокод не подошёл', true);
+                        renderPackages();
+                        toast(res.data.error || 'Промокод не подошёл', true);
                         return;
                     }
 
@@ -763,6 +847,11 @@
         document.getElementById('checkPaidBtn').addEventListener('click', function () {
             refreshWallet();
             toast('Проверяю оплату...');
+        });
+
+        document.getElementById('promoBtn').addEventListener('click', applyPromo);
+        document.getElementById('promoInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') applyPromo();
         });
 
         (function bindMethods() {
