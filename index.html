@@ -276,17 +276,26 @@
         #sbpSection { display: none; margin-top: 16px; }
         .qr-card { background: #F7F5F0; color: #111; border-radius: 22px; padding: 20px; text-align: center; }
         .qr-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #6B6355; margin-bottom: 14px; }
-        #qrCanvas { width: 240px; height: 240px; max-width: 100%; display: block; margin: 0 auto; }
+        #qrCanvas { width: 250px; height: 250px; max-width: 100%; display: block; margin: 0 auto 4px; }
+        .qr-steps {
+            font-size: 13px; color: #2B2822; margin: 14px 0 4px; line-height: 1.6;
+            text-align: left; background: #EFEADF; border-radius: 12px; padding: 12px 14px;
+        }
         .qr-hint { font-size: 12px; color: #6B6355; margin: 12px 0 4px; line-height: 1.45; }
         .qr-sep { font-size: 10px; color: #8A8272; margin: 16px 0 8px; letter-spacing: .1em; text-transform: uppercase; }
+        .link-btn {
+            background: transparent; border: none; color: #6B6355; font-size: 12px;
+            text-decoration: underline; padding: 10px; width: 100%; cursor: pointer; margin-top: 2px;
+        }
+        .qr-note { font-size: 11px; color: #8A8272; line-height: 1.45; margin-top: 4px; }
         .primary-btn {
             background: #111; color: #F7F5F0; border: none; padding: 15px; border-radius: 12px;
             width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; letter-spacing: .04em;
         }
         .secondary-btn {
-            background: transparent; color: #111; border: 2px solid #111; padding: 14px;
+            background: #111; color: #F7F5F0; border: none; padding: 15px;
             width: 100%; font-size: 14px; font-weight: 800; cursor: pointer;
-            border-radius: 12px; margin-top: 10px; letter-spacing: .02em;
+            border-radius: 12px; margin-top: 12px; letter-spacing: .04em;
         }
         .qr-desktop-hint {
             font-size: 13px; color: #111; background: #E9E2D2; border-radius: 10px;
@@ -467,15 +476,22 @@
         <div id="sbpSection" style="display: none; margin-top: 16px;">
             <div class="qr-card">
                 <div class="qr-title">Оплата по СБП</div>
-                <button class="primary-btn" id="openBankBtn">Открыть приложение банка</button>
-                <div class="qr-hint">Нажмите кнопку — откроется ваш банк, останется подтвердить платёж.</div>
+                <canvas id="qrCanvas" width="250" height="250"></canvas>
+                <div class="qr-steps">
+                    1. Откройте приложение банка.<br>
+                    2. Выберите «Оплатить по QR» или «Сканер».<br>
+                    3. Наведите камеру на код.
+                </div>
                 <div class="qr-desktop-hint" id="sbpDesktopHint" style="display:none;">
                     Откройте камеру телефона и отсканируйте код на экране.
                     С компьютера оплата по СБП не пройдёт.
                 </div>
-                <div class="qr-sep">или отсканируйте QR с другого телефона</div>
-                <canvas id="qrCanvas" width="240" height="240"></canvas>
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
+                <button class="link-btn" id="openBankBtn">Открыть банк по ссылке</button>
+                <div class="qr-note" id="sbpLinkNote">
+                    Если браузер пишет «Подключение не защищено» — это нормально
+                    для российских банковских сертификатов. Просто отсканируйте QR.
+                </div>
             </div>
         </div>
 
