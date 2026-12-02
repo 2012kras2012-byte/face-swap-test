@@ -292,10 +292,15 @@
             background: #111; color: #F7F5F0; border: none; padding: 15px; border-radius: 12px;
             width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; letter-spacing: .04em;
         }
+        .pay-btn {
+            background: #111; color: #F7F5F0; border: none; padding: 16px;
+            width: 100%; font-size: 15px; font-weight: 800; cursor: pointer;
+            border-radius: 12px; letter-spacing: .04em;
+        }
         .secondary-btn {
-            background: #111; color: #F7F5F0; border: none; padding: 15px;
+            background: transparent; color: #111; border: 2px solid #111; padding: 14px;
             width: 100%; font-size: 14px; font-weight: 800; cursor: pointer;
-            border-radius: 12px; margin-top: 12px; letter-spacing: .04em;
+            border-radius: 12px; margin-top: 12px; letter-spacing: .02em;
         }
         .qr-desktop-hint {
             font-size: 13px; color: #111; background: #E9E2D2; border-radius: 10px;
@@ -476,27 +481,29 @@
         <div id="sbpSection" style="display: none; margin-top: 16px;">
             <div class="qr-card">
                 <div class="qr-title">Оплата по СБП</div>
+
+                <button class="pay-btn" id="openBankBtn">Оплатить в приложении банка</button>
+                <div class="qr-hint">Откроется страница с выбором банка — дальше подтвердите платёж.</div>
+
+                <div class="qr-sep">или отсканируйте код</div>
+
                 <img id="qrImg" alt="QR для оплаты" />
                 <div class="qr-fallback" id="qrFallback" style="display:none;">
-                    QR не загрузился. Нажмите «Открыть банк по ссылке» ниже.
+                    QR не загрузился. Нажмите кнопку выше или скопируйте ссылку.
                 </div>
                 <div class="qr-steps">
                     1. Откройте приложение банка.<br>
                     2. Выберите «Оплатить по QR» или «Сканер».<br>
-                    3. Наведите камеру на код с другого экрана. Нет второго
-                    телефона? Сохраните код в галерею — в банке есть пункт
-                    «Из галереи».
+                    3. Наведите камеру. Нет второго телефона — сохраните код
+                    в галерею, в банке есть пункт «Из галереи».
                 </div>
-                <div class="qr-desktop-hint" id="sbpDesktopHint" style="display:none;">
-                    Откройте камеру телефона и отсканируйте код на экране.
-                    С компьютера оплата по СБП не пройдёт.
-                </div>
+
                 <button class="secondary-btn" id="checkPaidBtn">Я оплатил — проверить</button>
-                <button class="link-btn" id="openBankBtn">Открыть банк по ссылке</button>
                 <button class="link-btn" id="copyLinkBtn">Скопировать ссылку</button>
-                <div class="qr-note" id="sbpLinkNote">
-                    Если браузер пишет «Подключение не защищено» — это нормально
-                    для российских банковских сертификатов. Просто отсканируйте QR.
+
+                <div class="qr-note">
+                    Если страница не открылась или включён VPN — отсканируйте QR,
+                    он работает без интернета и без VPN.
                 </div>
             </div>
         </div>
@@ -1070,11 +1077,6 @@
             document.getElementById('waitingSection').style.display = 'none';
             document.getElementById('sbpSection').style.display = 'block';
 
-            // На компьютере кнопка «Открыть банк» бесполезна: она откроет браузер,
-            // а не приложение банка. Показываем инструкцию сканировать телефоном.
-            var desktop = isDesktop();
-            document.getElementById('openBankBtn').style.display = desktop ? 'none' : 'block';
-            document.getElementById('sbpDesktopHint').style.display = desktop ? 'block' : 'none';
 
             document.getElementById('sbpSection').scrollIntoView({ behavior: 'smooth' });
             renderQr(payload);
@@ -1201,6 +1203,7 @@
                     }
 
                     if (res.data.sbp_payload) {
+                        state.sbpPackageId = packageId;
                         showSbp(res.data.sbp_payload);
                         return;
                     }
@@ -1246,11 +1249,41 @@
         document.getElementById('backBtn').addEventListener('click', hideWallet);
 
         document.getElementById('openBankBtn').addEventListener('click', function () {
-            if (!state.sbpPayload) return;
-            if (tg && tg.openLink) {
-                try { tg.openLink(state.sbpPayload); return; } catch (e) {}
+            var userId = getTgUserId();
+            if (!userId || !state.sbpPackageId) {
+                toast('Выберите пакет заново', true);
+                return;
             }
-            window.location.href = state.sbpPayload;
+
+            setLoader('⏳ Готовим оплату...');
+            fetch(API_BASE + "/topup", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    init_data: getInitData(),
+                    package_id: state.sbpPackageId,
+                    method: 'sbp_page',
+                    promo: state.promo
+                })
+            })
+                .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+                .then(function (res) {
+                    setLoader(null);
+                    if (!res.ok || !res.data || !res.data.payment_url) {
+                        toast((res.data && res.data.error) || 'Не удалось открыть оплату', true);
+                        return;
+                    }
+                    state.paymentUrl = res.data.payment_url;
+                    state.isInvoice = false;
+                    openPaymentUrl(res.data.payment_url);
+                    toast('Открыли страницу оплаты');
+                    startSbpPolling();
+                })
+                .catch(function () {
+                    setLoader(null);
+                    toast('Ошибка связи. Попробуйте ещё раз.', true);
+                });
         });
 
         document.getElementById('checkPaidBtn').addEventListener('click', function () {
