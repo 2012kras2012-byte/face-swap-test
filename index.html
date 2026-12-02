@@ -7,160 +7,320 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
+        :root {
+            --bg: #0B0B0D;
+            --panel: #141518;
+            --panel-2: #1B1C21;
+            --line: #2A2C32;
+            --gold: #C9A86A;
+            --gold-2: #E9D3A0;
+            --text: #F3EFE7;
+            --muted: #9A9CA3;
+        }
+
         * { box-sizing: border-box; }
-        body { background-color: #1c1c1e; color: white; font-family: sans-serif; padding: 0 15px 30px; margin: 0; text-align: center; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            background: var(--bg);
+            background-image: radial-gradient(1200px 500px at 50% -140px, rgba(201,168,106,.10), transparent 70%);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 0 18px 34px; margin: 0; text-align: center;
+            -webkit-font-smoothing: antialiased;
+        }
 
-        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 6px; }
-        .brand { font-size: 17px; font-weight: bold; }
+        /* ---------- Верхняя панель ---------- */
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 0 8px; }
+        .brand { text-align: left; }
+        .brand-name { font-size: 12px; font-weight: 700; letter-spacing: .22em; color: var(--gold-2); text-transform: uppercase; }
+        .brand-sub { font-size: 10px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
         .topbar-actions { display: flex; align-items: center; gap: 8px; }
-        .wallet-chip { display: flex; align-items: center; gap: 6px; background: #2c2c2e; color: #ffd700;
-                       border: 1px solid #3a3a3c; border-radius: 20px; padding: 8px 13px; font-size: 15px;
-                       font-weight: bold; cursor: pointer; }
-        .topup-btn { background: #2481cc; color: white; border: none; border-radius: 20px; padding: 9px 13px;
-                     font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-        .coin { font-size: 14px; }
 
-        h2 { margin-bottom: 5px; font-size: 20px;}
-        .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; -webkit-overflow-scrolling: touch; }
-        .cat-tab { background: #2c2c2e; color: #aaa; border: 1px solid #3a3a3c; border-radius: 16px;
-                   padding: 7px 14px; font-size: 13px; font-weight: bold; white-space: nowrap; cursor: pointer; }
-        .cat-tab.active { background: #2481cc; color: white; border-color: #2481cc; }
-        .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .template-card { background-color: #2c2c2e; border-radius: 12px; overflow: hidden; cursor: pointer; border: 2px solid transparent; }
-        .template-card.selected { border: 2px solid #2481cc; }
-        .template-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
-        .template-info { padding: 8px; }
-        .template-title { font-size: 12px; font-weight: bold; }
+        .wallet-chip {
+            display: flex; align-items: center; gap: 6px; background: transparent; color: var(--gold-2);
+            border: 1px solid rgba(201,168,106,.45); border-radius: 22px; padding: 8px 14px;
+            font-size: 14px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
+        }
+        .topup-btn {
+            background: rgba(201,168,106,.12); color: var(--gold-2); border: 1px solid rgba(201,168,106,.35);
+            border-radius: 22px; padding: 9px 13px; font-size: 12px; font-weight: 700;
+            letter-spacing: .04em; cursor: pointer; white-space: nowrap;
+        }
 
-        .action-section { margin-top: 25px; text-align: left; background: #2c2c2e; padding: 15px; border-radius: 12px; }
-        .action-section h3 { text-align: center; margin-top: 0; }
-        .setting-group { margin-bottom: 15px; background: #1c1c1e; padding: 10px; border-radius: 8px; }
-        .checkbox-label { display: flex; align-items: center; font-size: 14px; font-weight: bold; cursor: pointer; }
-        .checkbox-label input { margin-right: 10px; width: 18px; height: 18px; }
-        .select-box { width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; border: none; background: #3a3a3c; color: white; display: none; }
+        /* ---------- Заголовки и сессии ---------- */
+        h2 { font-size: 22px; font-weight: 600; letter-spacing: .01em; margin: 14px 0 4px; }
+        .catalog-sub { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+        .section-title {
+            font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+            color: var(--muted); margin: 26px 0 12px;
+        }
 
-        .upload-btn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        #preview { max-width: 100%; border-radius: 12px; margin-top: 15px; display: none; }
-        #resetBtn { background-color: #e74c3c; color: white; border: none; padding: 10px; font-size: 14px; border-radius: 8px; width: 100%; margin-top: 10px; display: none; cursor: pointer; }
+        .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 14px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .cat-tabs::-webkit-scrollbar { display: none; }
+        .cat-tab {
+            background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 18px;
+            padding: 8px 16px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+            white-space: nowrap; cursor: pointer; text-transform: uppercase;
+        }
+        .cat-tab.active { background: rgba(201,168,106,.14); color: var(--gold-2); border-color: rgba(201,168,106,.55); }
 
-        .price-tag { color: #ffd700; font-size: 17px; font-weight: bold; text-align: center; margin-top: 15px; display: none; }
-        #payBtn { background-color: #28a745; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; margin-top: 8px; display: none; cursor: pointer; }
-        #payBtn:disabled { opacity: .6; }
+        /* ---------- Галерея ---------- */
+        .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .template-card {
+            position: relative; background: var(--panel); border-radius: 18px; overflow: hidden;
+            cursor: pointer; border: 1px solid var(--line); transition: border-color .15s, transform .1s;
+        }
+        .template-card:active { transform: scale(.985); }
+        .template-card.selected { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201,168,106,.45), 0 10px 26px rgba(0,0,0,.5); }
+        .template-card img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; background: #101114; }
+        .template-info { padding: 10px 10px 12px; }
+        .template-title { font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #E8E4DC; }
 
-        #waitingSection { display: none; margin-top: 20px; background: #2c2c2e; padding: 20px; border-radius: 12px; }
-        #gotoPayBtn { background-color: #2481cc; color: white; border: none; padding: 15px; font-size: 16px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; display: block; margin-top: 15px; }
-        .vpn-note { background: #4a3a10; border-left: 4px solid #f1c40f; color: #ffe08a; font-size: 13px;
-                    text-align: left; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; line-height: 1.45; }
+        .new-badge {
+            position: absolute; top: 9px; left: 9px; background: rgba(11,11,13,.72);
+            border: 1px solid rgba(201,168,106,.6); color: var(--gold-2);
+            font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+            padding: 4px 8px; border-radius: 10px; backdrop-filter: blur(6px);
+        }
 
-        #loader { display: none; margin-top: 20px; font-size: 17px; color: #f1c40f; white-space: pre-line; }
-        #errorBox { display: none; margin-top: 15px; padding: 12px; border-radius: 10px; background: #3a1c1c;
-                    color: #ff8a80; font-size: 13px; text-align: left; white-space: pre-wrap; word-break: break-word;
-                    -webkit-user-select: text; user-select: text; }
+        /* ---------- Панель настроек ---------- */
+        .action-section {
+            position: relative; margin-top: 26px; text-align: left; background: var(--panel);
+            padding: 20px 16px 18px; border-radius: 20px; border: 1px solid var(--line);
+        }
+        .action-section::before {
+            content: ''; position: absolute; top: 0; left: 22px; right: 22px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(201,168,106,.55), transparent);
+        }
+        .action-section h3 {
+            text-align: center; margin: 0 0 16px; font-size: 11px; font-weight: 700;
+            letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+        }
+        .setting-group { margin-bottom: 12px; background: var(--panel-2); padding: 12px 14px; border-radius: 14px; }
+        .checkbox-label { display: flex; align-items: center; font-size: 13px; font-weight: 500; cursor: pointer; color: #DDD9D1; }
+        .checkbox-label input { margin-right: 12px; width: 18px; height: 18px; accent-color: var(--gold); }
+        .select-box {
+            width: 100%; padding: 11px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line);
+            background: #101114; color: var(--text); display: none; font-size: 14px;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A; border: none;
+            padding: 16px; font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+            border-radius: 14px; width: 100%; cursor: pointer; margin-top: 6px;
+        }
+        #preview { max-width: 100%; border-radius: 16px; margin-top: 16px; display: none; border: 1px solid var(--line); }
+        #resetBtn {
+            background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 12px;
+            font-size: 13px; border-radius: 12px; width: 100%; margin-top: 10px; display: none; cursor: pointer;
+        }
+
+        .price-tag {
+            color: var(--gold-2); font-size: 13px; font-weight: 600; letter-spacing: .1em;
+            text-transform: uppercase; text-align: center; margin-top: 18px; display: none;
+        }
+        #payBtn {
+            background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A; border: none;
+            padding: 17px; font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+            border-radius: 14px; width: 100%; margin-top: 10px; display: none; cursor: pointer;
+        }
+        #payBtn:disabled { opacity: .55; }
+
+        #waitingSection {
+            display: none; margin-top: 22px; background: var(--panel); padding: 22px 18px;
+            border-radius: 20px; border: 1px solid var(--line); text-align: center;
+        }
+        #waitingSection h3 { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-2); margin: 0 0 14px; }
+        #gotoPayBtn {
+            background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A; border: none;
+            padding: 15px; font-size: 14px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+            border-radius: 13px; width: 100%; cursor: pointer; display: block; margin-top: 16px;
+        }
+        .vpn-note {
+            background: rgba(201,168,106,.08); border: 1px solid rgba(201,168,106,.28); color: #E4D4B0;
+            font-size: 12.5px; text-align: left; padding: 12px 14px; border-radius: 12px;
+            margin-bottom: 14px; line-height: 1.5;
+        }
+
+        #loader { display: none; margin-top: 20px; font-size: 15px; color: var(--gold-2); white-space: pre-line; }
+        #errorBox {
+            display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+            background: rgba(200,60,50,.10); border: 1px solid rgba(200,60,50,.35);
+            color: #F0A79E; font-size: 12.5px; text-align: left; white-space: pre-wrap;
+            word-break: break-word; -webkit-user-select: text; user-select: text;
+        }
 
         /* ---------- Кошелёк ---------- */
         #walletView { display: none; text-align: left; }
-        .balance-card { background: linear-gradient(135deg, #2b5c8a, #1f3f60); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-        .balance-label { font-size: 13px; opacity: .85; }
-        .balance-value { font-size: 38px; font-weight: bold; color: #ffd700; line-height: 1.1; margin: 4px 0; }
-        .balance-sub { font-size: 12px; opacity: .8; }
+        .balance-card {
+            position: relative; overflow: hidden; border-radius: 22px; padding: 22px 20px;
+            background: linear-gradient(150deg, #1D1E23 0%, #121316 60%, #1A1B20 100%);
+            border: 1px solid rgba(201,168,106,.35);
+        }
+        .balance-card::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: radial-gradient(400px 160px at 85% -30%, rgba(201,168,106,.22), transparent 70%);
+        }
+        .balance-label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+        .balance-value {
+            font-size: 40px; font-weight: 700; color: var(--gold-2); line-height: 1.05; margin: 8px 0 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        .balance-value span.unit { font-size: 14px; font-weight: 500; letter-spacing: .06em; color: var(--muted); }
+        .balance-sub { font-size: 12px; color: var(--muted); }
+        .balance-sub b { color: var(--text); }
 
-        .packages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .pkg { position: relative; background: #2c2c2e; border: 2px solid #3a3a3c; border-radius: 14px;
-               padding: 14px 12px; text-align: center; cursor: pointer; transition: transform .08s; }
-        .pkg:active { transform: scale(.97); }
-        .pkg.popular { border-color: #28a745; }
-        .pkg-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
-                     background: #28a745; color: white; font-size: 10px; font-weight: bold;
-                     padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
-        .pkg-name { font-size: 13px; color: #bbb; }
-        .pkg-tokens { font-size: 22px; font-weight: bold; margin: 4px 0 2px; }
-        .pkg-unit { font-size: 10px; color: #999; min-height: 12px; }
-        .pkg-bonus { font-size: 11px; color: #28a745; min-height: 14px; }
-        .pkg-price { margin-top: 8px; background: #2481cc; border-radius: 8px; padding: 8px; font-weight: bold; font-size: 15px; }
-        .pkg.popular .pkg-price { background: #28a745; }
-
-        .section-title { font-size: 15px; font-weight: bold; margin: 22px 0 10px; }
-
-        .pay-methods { display: flex; gap: 8px; margin-bottom: 12px; }
-
-        .promo-row { display: flex; gap: 8px; margin-bottom: 8px; }
-        .promo-input { flex: 1; background: #1c1c1e; color: white; border: 1px solid #3a3a3c; border-radius: 10px;
-                       padding: 12px; font-size: 14px; text-transform: uppercase; }
-        .promo-input::placeholder { text-transform: none; color: #777; }
-        .promo-btn { background: #3a3a3c; color: white; border: none; border-radius: 10px; padding: 12px 16px;
-                     font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-        .promo-status { font-size: 12px; min-height: 16px; margin-bottom: 10px; color: #28a745; }
-        .promo-status.error { color: #ff8a80; }
-        .pkg-old { font-size: 11px; color: #777; text-decoration: line-through; margin-left: 6px; }
-
-        .ref-card { background: #2c2c2e; border-radius: 14px; padding: 16px; text-align: left; }
-        .ref-title { font-size: 15px; font-weight: bold; }
-        .ref-sub { font-size: 12px; color: #aaa; margin-top: 6px; line-height: 1.45; }
-        .ref-link { font-size: 11px; color: #6ab0f3; margin-top: 10px; word-break: break-all;
-                    background: #1c1c1e; border-radius: 8px; padding: 8px; -webkit-user-select: text; user-select: text; }
-        .ref-stats { font-size: 12px; color: #888; margin-top: 10px; }
-
-        .job-card { margin-top: 20px; background: #2c2c2e; border-radius: 14px; padding: 26px 18px; text-align: center; }
-        .job-spinner { font-size: 36px; line-height: 1.1; }
-        .job-title { font-size: 18px; font-weight: bold; margin-top: 10px; }
-        .job-sub { font-size: 13px; color: #aaa; margin-top: 8px; line-height: 1.5; }
-        .support-btn { margin-top: 18px; background: #3a3a3c; color: #ddd; border: none; border-radius: 10px;
-                       padding: 12px; width: 100%; font-size: 14px; cursor: pointer; }
-        .support-btn:disabled { opacity: .6; }
-        .method { flex: 1; background: #2c2c2e; color: #aaa; border: 2px solid #3a3a3c; border-radius: 12px;
-                  padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; }
-        .method.active { color: white; border-color: #2481cc; background: #1f3a54; }
+        .pay-methods { display: flex; gap: 8px; margin-bottom: 14px; }
+        .method {
+            flex: 1; background: transparent; color: var(--muted); border: 1px solid var(--line);
+            border-radius: 12px; padding: 11px; font-size: 13px; font-weight: 600; cursor: pointer; letter-spacing: .04em;
+        }
+        .method.active { color: #17130A; background: linear-gradient(135deg, #E9D3A0, #C09A57); border-color: transparent; font-weight: 800; }
         .method[hidden] { display: none; }
 
-        .qr-card { background: #fff; color: #111; border-radius: 16px; padding: 18px; text-align: center; }        .qr-title { font-size: 15px; font-weight: bold; margin-bottom: 12px; }
+        .promo-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .promo-input {
+            flex: 1; background: #101114; color: var(--text); border: 1px solid var(--line);
+            border-radius: 12px; padding: 12px 14px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+        }
+        .promo-input::placeholder { text-transform: none; letter-spacing: 0; color: #6C6E75; }
+        .promo-btn {
+            background: transparent; color: var(--gold-2); border: 1px solid rgba(201,168,106,.4);
+            border-radius: 12px; padding: 12px 16px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        }
+        .promo-status { font-size: 12px; min-height: 16px; margin-bottom: 10px; color: #7BC98A; }
+        .promo-status.error { color: #F0A79E; }
+
+        .packages { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .pkg {
+            position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+            padding: 16px 12px 12px; text-align: center; cursor: pointer; transition: border-color .15s, transform .1s;
+        }
+        .pkg:active { transform: scale(.98); }
+        .pkg.popular { border-color: rgba(201,168,106,.65); background: linear-gradient(180deg, rgba(201,168,106,.10), transparent 60%), var(--panel); }
+        .pkg-badge {
+            position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A;
+            font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+            padding: 3px 10px; border-radius: 9px; white-space: nowrap;
+        }
+        .pkg-name { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+        .pkg-tokens { font-size: 26px; font-weight: 700; color: var(--gold-2); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+        .pkg-unit { font-size: 10px; color: #7E8087; min-height: 12px; }
+        .pkg-bonus { font-size: 10px; color: #7BC98A; min-height: 13px; margin-top: 2px; }
+        .pkg-price {
+            margin-top: 10px; border-radius: 10px; padding: 9px; font-weight: 800; font-size: 15px;
+            background: rgba(201,168,106,.14); color: var(--gold-2); border: 1px solid rgba(201,168,106,.35);
+        }
+        .pkg.popular .pkg-price { background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A; border-color: transparent; }
+        .pkg-old { font-size: 10px; color: #6C6E75; text-decoration: line-through; margin-left: 6px; font-weight: 500; }
+
+        .tx { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+        .tx-desc { color: #DDD9D1; }
+        .tx-date { color: #6C6E75; font-size: 11px; margin-top: 2px; }
+        .tx-amount { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .tx-plus { color: #7BC98A; }
+        .tx-minus { color: #F0A79E; }
+        .empty { color: #6C6E75; font-size: 13px; padding: 12px 0; text-align: center; }
+
+        .back-btn {
+            background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 13px;
+            border-radius: 13px; width: 100%; font-size: 13px; font-weight: 600; margin-top: 22px; cursor: pointer;
+            letter-spacing: .04em;
+        }
+
+        /* ---------- QR ---------- */
+        #sbpSection { display: none; margin-top: 16px; }
+        .qr-card { background: #F7F5F0; color: #111; border-radius: 22px; padding: 20px; text-align: center; }
+        .qr-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #6B6355; margin-bottom: 14px; }
         #qrCanvas { width: 240px; height: 240px; max-width: 100%; display: block; margin: 0 auto; }
-        .qr-hint { font-size: 12px; color: #555; margin: 10px 0; }
-        .qr-sep { font-size: 11px; color: #888; margin: 14px 0 8px; }
-        .primary-btn { background: #2481cc; color: white; border: none; padding: 14px; border-radius: 10px;
-                       width: 100%; font-size: 15px; font-weight: bold; cursor: pointer; }
-        .secondary-btn { background: transparent; color: #666; border: none; padding: 12px;
-                         width: 100%; font-size: 14px; cursor: pointer; }
-        .tx { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2c2c2e; font-size: 13px; }
-        .tx-desc { color: #ddd; }
-        .tx-date { color: #777; font-size: 11px; }
-        .tx-amount { font-weight: bold; white-space: nowrap; }
-        .tx-plus { color: #28a745; }
-        .tx-minus { color: #ff8a80; }
-        .empty { color: #777; font-size: 13px; padding: 10px 0; }
+        .qr-hint { font-size: 12px; color: #6B6355; margin: 12px 0 4px; line-height: 1.45; }
+        .qr-sep { font-size: 10px; color: #8A8272; margin: 16px 0 8px; letter-spacing: .1em; text-transform: uppercase; }
+        .primary-btn {
+            background: #111; color: #F7F5F0; border: none; padding: 15px; border-radius: 12px;
+            width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 10px; letter-spacing: .04em;
+        }
+        .secondary-btn {
+            background: transparent; color: #6B6355; border: none; padding: 12px;
+            width: 100%; font-size: 13px; cursor: pointer;
+        }
 
-        .back-btn { background: #2c2c2e; color: #eee; border: none; padding: 12px; border-radius: 10px;
-                    width: 100%; font-size: 15px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+        /* ---------- Рефералка ---------- */
+        .ref-card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px; text-align: left; }
+        .ref-title { font-size: 15px; font-weight: 600; }
+        .ref-title b { color: var(--gold-2); }
+        .ref-sub { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+        .ref-sub b { color: var(--gold-2); }
+        .ref-link {
+            font-size: 11px; color: var(--gold-2); margin-top: 12px; word-break: break-all;
+            background: #101114; border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+            -webkit-user-select: text; user-select: text;
+        }
+        .ref-stats { font-size: 12px; color: var(--muted); margin-top: 10px; }
 
-        /* ---------- Модалка ---------- */
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none;
-                          align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+        /* ---------- Статус заказа ---------- */
+        .job-card {
+            display: none; margin-top: 22px; background: var(--panel); border: 1px solid var(--line);
+            border-radius: 20px; padding: 30px 20px; text-align: center;
+        }
+        .job-spinner { font-size: 34px; line-height: 1.1; }
+        .job-title { font-size: 19px; font-weight: 600; margin-top: 12px; }
+        .job-sub { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.55; }
+        .support-btn {
+            margin-top: 20px; background: transparent; color: var(--muted); border: 1px solid var(--line);
+            border-radius: 12px; padding: 13px; width: 100%; font-size: 13px; cursor: pointer;
+        }
+        .support-btn:disabled { opacity: .55; }
+
+        /* ---------- Модалка и тост ---------- */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none;
+            align-items: center; justify-content: center; padding: 20px; z-index: 50;
+            backdrop-filter: blur(4px);
+        }
         .modal-backdrop.show { display: flex; }
-        .modal { background: #2c2c2e; border-radius: 16px; padding: 22px; width: 100%; max-width: 340px; text-align: center; }
-        .modal h3 { margin: 0 0 10px; font-size: 18px; }
-        .modal p { font-size: 14px; color: #ccc; margin: 0 0 18px; line-height: 1.45; }
-        .modal .primary { background: #2481cc; color: white; border: none; padding: 14px; border-radius: 10px;
-                          width: 100%; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .modal .secondary { background: transparent; color: #888; border: none; padding: 12px; width: 100%;
-                            font-size: 14px; cursor: pointer; margin-top: 6px; }
+        .modal {
+            background: var(--panel); border: 1px solid rgba(201,168,106,.35); border-radius: 20px;
+            padding: 24px; width: 100%; max-width: 340px; text-align: center;
+        }
+        .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
+        .modal p { font-size: 13.5px; color: var(--muted); margin: 0 0 20px; line-height: 1.55; }
+        .modal p b { color: var(--gold-2); }
+        .modal .primary {
+            background: linear-gradient(135deg, #E9D3A0, #C09A57); color: #17130A; border: none;
+            padding: 15px; border-radius: 12px; width: 100%; font-size: 14px; font-weight: 800;
+            cursor: pointer; letter-spacing: .05em;
+        }
+        .modal .secondary {
+            background: transparent; color: #6C6E75; border: none; padding: 13px; width: 100%;
+            font-size: 13px; cursor: pointer; margin-top: 6px;
+        }
 
-        #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
-                 background: #28a745; color: white; padding: 12px 18px; border-radius: 10px; font-size: 14px;
-                 opacity: 0; transition: all .25s; pointer-events: none; z-index: 60; max-width: 90%; }
+        #toast {
+            position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+            background: #141518; color: var(--text); border: 1px solid rgba(201,168,106,.45);
+            padding: 13px 20px; border-radius: 12px; font-size: 13px; opacity: 0;
+            transition: all .25s; pointer-events: none; z-index: 60; max-width: 90%;
+        }
         #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        #toast.error { background: #c0392b; }
+        #toast.error { border-color: rgba(200,60,50,.55); color: #F0A79E; }
     </style>
 </head>
 <body>
     <div class="topbar">
-        <div class="brand">Нейрофотосессия</div>
+        <div class="brand">
+            <div class="brand-name">Нейроателье</div>
+            <div class="brand-sub">фотосессии</div>
+        </div>
         <div class="topbar-actions">
             <button class="wallet-chip" id="walletBtn">◎ <span id="balanceChip">—</span></button>
-            <button class="topup-btn" id="topupBtn">+ Пополнить</button>
+            <button class="topup-btn" id="topupBtn">Пополнить</button>
         </div>
     </div>
 
     <div id="catalogView">
-        <h2>Выберите стиль</h2>
+        <h2>Выберите сессию</h2>
+        <div class="catalog-sub" id="catalogSub">Новые сессии добавляем каждую неделю</div>
         <div class="cat-tabs" id="catTabs"></div>
         <div class="gallery" id="gallery"></div>
 
@@ -192,12 +352,12 @@
 
     <div id="walletView">
         <div class="balance-card">
-            <div class="balance-label">Баланс</div>
-            <div class="balance-value"><span id="walletBalance">0</span> <span style="font-size:18px;">токенов</span></div>
+            <div class="balance-label">Ваш счёт</div>
+            <div class="balance-value"><span id="walletBalance">0</span> <span class="unit">токенов</span></div>
             <div class="balance-sub">Хватает на <b id="walletGens">0</b> генераций · одна генерация — <span id="walletCost">50</span> токенов</div>
         </div>
 
-        <div class="section-title">Пополнить</div>
+        <div class="section-title">Пополнение</div>
         <div class="pay-methods" id="payMethods">
             <button class="method active" data-method="sbp">СБП</button>
             <button class="method" data-method="card">Картой</button>
@@ -228,10 +388,10 @@
             </div>
         </div>
 
-        <div class="section-title">История</div>
+        <div class="section-title">История операций</div>
         <div id="history"><div class="empty">Пока пусто</div></div>
 
-        <div class="section-title">Пригласить друга</div>
+        <div class="section-title">Приглашение</div>
         <div class="ref-card">
             <div class="ref-title">Получите <b id="refBonus">1</b> генерацию за друга</div>
             <div class="ref-sub">
@@ -431,6 +591,7 @@
                 var t = state.templates[k];
                 if (state.category !== 'all' && t.category !== state.category) continue;
                 html += '<div class="template-card" data-id="' + t.id + '">' +
+                        (t.is_new ? '<div class="new-badge">New</div>' : '') +
                         '<img loading="lazy" src="' + API_BASE + t.url + '" alt="' + t.title + '">' +
                         '<div class="template-info"><div class="template-title">' + t.title + '</div></div></div>';
             }
